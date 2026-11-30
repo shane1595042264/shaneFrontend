@@ -145,8 +145,8 @@ export const DOC_PAGES: DocPage[] = [
     description:
       "The IRL game scoreboard: games, players, live matches, scoring, and the game-icons search.",
     body: scoreboardApi,
-    lastModified: "2026-10-14T21:05:29-05:00",
-    bodyFingerprint: "64cfe14e",
+    lastModified: "2026-11-30T03:10:00-06:00",
+    bodyFingerprint: "69302e65",
   },
   {
     slug: "trips-api",
