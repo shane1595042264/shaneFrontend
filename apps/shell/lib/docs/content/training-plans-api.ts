@@ -47,6 +47,8 @@ POST /api/practice/plans
 
 Returns 201 \`{plan}\` with the full tree. **Positions come from array order**. Never send a \`position\`; days, blocks and steps are numbered 1..n as they appear. The slug is derived from the title and is unique per user, not globally.
 
+The create is all-or-nothing: the plan and every nested day, block and step are written in one transaction, so a 5xx means nothing was saved and a retry cannot leave a half-built plan beside the whole one. Two creates with the same title at once both succeed; the second waits for the first and takes a suffixed slug (\`learn-the-windmill-ab3k\`).
+
 ## Field reference
 
 Plan: \`title\` (1..160, trimmed), \`goal\` (<=2000), \`description\` (<=5000), \`discipline\` (<=60), \`status\` \`draft\` | \`active\` | \`archived\` (default \`draft\`), \`visibility\` \`private\` | \`public\` (default \`private\`), \`startDate\` \`YYYY-MM-DD\`, \`daysPerWeek\` 1..7, \`sessionTime\` \`"HH:MM"\` 24h local (null = all-day in the calendar feed), \`reminderMinutes\` 0..1440 (null = no alarm).

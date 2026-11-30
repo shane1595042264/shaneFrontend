@@ -190,8 +190,8 @@ export const DOC_PAGES: DocPage[] = [
     description:
       "Goal-driven training plans for the Practice element: days, blocks, steps, the one-call nested create, and the completion tally.",
     body: trainingPlansApi,
-    lastModified: "2026-09-10T03:15:16-05:00",
-    bodyFingerprint: "e8910aa3",
+    lastModified: "2026-11-30T09:20:00-06:00",
+    bodyFingerprint: "bb07da81",
   },
   {
     slug: "elements-directory",
