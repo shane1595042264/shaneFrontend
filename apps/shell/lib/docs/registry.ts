@@ -136,8 +136,8 @@ export const DOC_PAGES: DocPage[] = [
     description:
       "The course catalog: AI classification on create, covers, star ratings, comments, lessons, recite steps, exams, the recall check and certificates.",
     body: coursesApi,
-    lastModified: "2026-11-27T15:10:00-06:00",
-    bodyFingerprint: "9c1de2fd",
+    lastModified: "2026-12-01T21:10:00-06:00",
+    bodyFingerprint: "d0b9d803",
   },
   {
     slug: "scoreboard-api",
