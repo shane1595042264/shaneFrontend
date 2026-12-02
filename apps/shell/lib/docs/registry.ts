@@ -154,8 +154,8 @@ export const DOC_PAGES: DocPage[] = [
     description:
       "Public trip HTML upload, update, and delete, plus the trip-groups planning surface.",
     body: tripsApi,
-    lastModified: "2026-11-29T21:10:00-06:00",
-    bodyFingerprint: "464a2041",
+    lastModified: "2026-12-02T15:10:00-06:00",
+    bodyFingerprint: "7223fbbf",
   },
   {
     slug: "knowledge-api",
