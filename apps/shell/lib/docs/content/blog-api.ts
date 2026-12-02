@@ -50,7 +50,7 @@ All writes require \`entries:write\` and share PAT bucket \`blog-write\` (30/min
 One route, two behaviours, and the difference decides whether you need an \`If-Match\` header:
 
 - \`title\` or \`content\` in the patch is a **content edit**. It mints a new version, bumps \`editCount\`, and **requires \`If-Match: <currentVersionNum>\`**. Omit it and you get a 428. A stale value gets a 409 carrying \`{currentVersionNum}\` so you can rebase and retry. Send only one of the two and the other is carried forward from the current version unchanged.
-- \`tags\`, \`status\` or \`cover_image_url\` alone is **metadata**. No version, no \`If-Match\`, no \`editCount\` bump.
+- \`tags\`, \`status\` or \`cover_image_url\` alone is **metadata**. No version, no \`If-Match\`, no \`editCount\` bump. Sending the metadata the post already has is a 200 that keeps \`updatedAt\`, so the post's sitemap \`lastmod\` and feed \`date_modified\` do not move.
 
 A patch may mix both; the content edit runs first, and the metadata update follows.
 
