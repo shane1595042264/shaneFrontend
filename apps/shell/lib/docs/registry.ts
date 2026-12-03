@@ -163,8 +163,8 @@ export const DOC_PAGES: DocPage[] = [
     description:
       "Free-text note ingest with AI classification, plus knowledge entries, vocabulary, and comments.",
     body: knowledgeApi,
-    lastModified: "2026-11-30T15:06:00-06:00",
-    bodyFingerprint: "04993522",
+    lastModified: "2026-12-02T21:10:00-06:00",
+    bodyFingerprint: "26c5ef53",
   },
   {
     slug: "ai-api",
@@ -181,8 +181,8 @@ export const DOC_PAGES: DocPage[] = [
     description:
       "The word list and its typed connection graph: filters, enrichment, ownership rules, and how it differs from the Knowledge API.",
     body: vocabularyApi,
-    lastModified: "2026-11-30T15:06:00-06:00",
-    bodyFingerprint: "377bfa3b",
+    lastModified: "2026-12-02T21:10:00-06:00",
+    bodyFingerprint: "3799148c",
   },
   {
     slug: "training-plans-api",
