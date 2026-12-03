@@ -118,8 +118,8 @@ export const DOC_PAGES: DocPage[] = [
     description:
       "The public blog: slug-keyed posts, versioned titles and bodies, drafts, tags, and revert.",
     body: blogApi,
-    lastModified: "2026-12-02T09:10:00-06:00",
-    bodyFingerprint: "3c004ed0",
+    lastModified: "2026-12-03T03:05:00-06:00",
+    bodyFingerprint: "fb3e94ca",
   },
   {
     slug: "images-api",

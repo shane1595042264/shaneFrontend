@@ -42,14 +42,14 @@ All writes require \`entries:write\` and share PAT bucket \`blog-write\` (30/min
 |---|---|---|---|
 | POST | /posts | \`{title, content, tags?, status?, cover_image_url?}\` | Slug generated from the title. \`content\` 1..100k markdown, \`tags\` max 10 at 40 chars each, \`status\` defaults to \`published\`. 201 with \`{post, currentVersionNum: 1}\` |
 | PATCH | /posts/:slug | any of \`{title, content, tags, status, cover_image_url}\` | See the split below. Empty object is a 400 |
-| POST | /posts/:slug/revert | \`{target_version_num}\` | Re-appends that version's title and body as a new version tagged \`revert\`. 404 if the target does not exist |
+| POST | /posts/:slug/revert | \`{target_version_num}\` | Re-appends that version's title and body as a new version tagged \`revert\`. 404 if the target does not exist. Reverting to the version that is already current writes nothing and returns it |
 | DELETE | /posts/:slug | none | 204, soft delete to \`trashed\` |
 
 ### The PATCH split
 
 One route, two behaviours, and the difference decides whether you need an \`If-Match\` header:
 
-- \`title\` or \`content\` in the patch is a **content edit**. It mints a new version, bumps \`editCount\`, and **requires \`If-Match: <currentVersionNum>\`**. Omit it and you get a 428. A stale value gets a 409 carrying \`{currentVersionNum}\` so you can rebase and retry. Send only one of the two and the other is carried forward from the current version unchanged.
+- \`title\` or \`content\` in the patch is a **content edit**. It mints a new version, bumps \`editCount\`, and **requires \`If-Match: <currentVersionNum>\`**. Omit it and you get a 428. A stale value gets a 409 carrying \`{currentVersionNum}\` so you can rebase and retry. Send only one of the two and the other is carried forward from the current version unchanged. A title and body identical to the current version's is a 200 that writes nothing: no new version, no \`editCount\` bump, \`updatedAt\` kept, and \`currentVersionNum\` comes back unchanged. The \`If-Match\` check still runs first, so a stale value is still a 409.
 - \`tags\`, \`status\` or \`cover_image_url\` alone is **metadata**. No version, no \`If-Match\`, no \`editCount\` bump. Sending the metadata the post already has is a 200 that keeps \`updatedAt\`, so the post's sitemap \`lastmod\` and feed \`date_modified\` do not move.
 
 A patch may mix both; the content edit runs first, and the metadata update follows.
