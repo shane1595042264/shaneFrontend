@@ -31,7 +31,7 @@ Aggregate over every page, not just the first. Win tallies computed from a singl
 
 ## Writes
 
-Every write needs scope \`entries:write\` and shares PAT bucket \`scoreboard-write\` (60/min); browser JWT sessions bypass the limit. Mutations are owner-scoped and answer **404 \`Not found or not owner\`** rather than 403, so you cannot probe for rows you do not own. Every PATCH requires at least one field.
+Every write needs scope \`entries:write\` and shares PAT bucket \`scoreboard-write\` (60/min); browser JWT sessions bypass the limit. Mutations are owner-scoped and answer **404 \`Not found or not owner\`** rather than 403, so you cannot probe for rows you do not own. Every PATCH requires at least one field. A game or match PATCH that repeats the stored values is a 200 that keeps \`updatedAt\`; it moves only when a field actually changes.
 
 ### Games
 
