@@ -122,6 +122,7 @@ The feed carries one \`VEVENT\` per scheduled date over a rolling window (14 day
 - \`isoDate\` is a calendar date, not a timestamp. \`2026-02-30\` is a 400.
 - Whitespace-only \`title\`, \`label\` or step \`text\` is a 400, not a blank row.
 - \`PATCH\` with an empty body is a 400 ("Nothing to update").
+- A plan, day or block \`PATCH\` that repeats the stored values, or a steps \`PUT\` that repeats the stored list, is a 200 that keeps \`updatedAt\` (and the step ids). Only a change moves the plan up the newest-updated list.
 - The \`.ics\` feed is \`Cache-Control: no-store\`, but a subscriber refreshes on its own schedule (typically hours), so a plan edit is not visible in Google Calendar immediately.
 - A \`mode: "reps"\` block should carry \`targetReps\` and a \`mode: "time"\` block \`targetSeconds\`; neither is enforced server-side, so an agent that sets the wrong one produces a block the runner cannot time.
 `;
