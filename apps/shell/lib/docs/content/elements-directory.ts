@@ -52,6 +52,11 @@ const API_FACTS: Record<string, ApiFacts> = {
     auth: "landing page public; Twitch authorization happens in the desktop app",
     what: "transparent Twitch chat overlay for Windows with signed automatic updates",
   },
+  "art-desk": {
+    mount: "/api/art-desk/heads, plus desk.json and art read from GitHub",
+    auth: "fully public reads; acting needs the art desk running on your own computer",
+    what: "Mayorly's pixel-art library from the mayorly-assets repo, live; Start opens the desk on this computer via the mayorly-art:// launcher",
+  },
   courses: {
     mount: "/api/courses",
     auth: "public reads; scoped writes",
