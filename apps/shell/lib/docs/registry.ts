@@ -109,8 +109,8 @@ export const DOC_PAGES: DocPage[] = [
     description:
       "The full collaborative journal write surface: entries, appends, versions, suggestions, comments, reactions.",
     body: journalApi,
-    lastModified: "2026-11-27T15:10:00-06:00",
-    bodyFingerprint: "29409237",
+    lastModified: "2026-12-05T09:10:00-06:00",
+    bodyFingerprint: "beeae548",
   },
   {
     slug: "blog-api",
