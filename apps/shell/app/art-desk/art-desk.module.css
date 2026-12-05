@@ -28,7 +28,9 @@
 
 /* ------------------------------------------------------------ header */
 .top {
-  position: sticky; top: 64px; z-index: 5;
+  /* Rides the site header: under it while it shows, at the top while it is slid away. */
+  position: sticky; top: var(--site-header-offset, 0px); z-index: 5;
+  transition: top 420ms var(--ease-glide, ease);
   display: flex; align-items: center; gap: 20px; flex-wrap: wrap;
   padding: 14px 24px; background: rgb(11 12 14 / 0.94); border-bottom: 1px solid var(--line);
   backdrop-filter: blur(6px);
@@ -136,7 +138,7 @@ details[open] > .fold .groupHead::before { content: '\2212'; }
 .btn kbd { font: 500 10.5px var(--mono); padding: 0 4px; border: 1px solid currentColor; border-radius: 3px; opacity: 0.6; }
 
 /* ------------------------------------------------------------ the slot picked */
-.detail { position: sticky; top: 140px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 18px; max-height: calc(100vh - 160px); overflow: auto; }
+.detail { position: sticky; top: calc(var(--site-header-offset, 0px) + 76px); transition: top 420ms var(--ease-glide, ease); background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 18px; max-height: calc(100vh - 96px - var(--site-header-offset, 0px)); overflow: auto; }
 .dHead { display: flex; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
 .dHead h2 { margin: 0; font: 650 17px var(--mono); word-break: break-all; }
 .chips { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
@@ -187,4 +189,4 @@ details[open] > .fold .groupHead::before { content: '\2212'; }
   .row > .btn { grid-column: 1 / -1; justify-self: start; }
   .thumb { width: 56px; height: 56px; }
 }
-@media (prefers-reduced-motion: reduce) { .flash, .play, .spinner { animation: none; } .toast { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .flash, .play, .spinner { animation: none; } .toast, .top, .detail { transition: none; } }
