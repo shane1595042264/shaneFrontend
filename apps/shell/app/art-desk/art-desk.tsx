@@ -438,7 +438,8 @@ export function ArtDesk() {
       const s = current;
       if (e.key === "j" || e.key === "ArrowDown") pick(ids[Math.min(ids.length - 1, i + 1)] ?? ids[0], true);
       else if (e.key === "k" || e.key === "ArrowUp") pick(ids[Math.max(0, i - 1)] ?? ids[0], true);
-      else if (e.key === "Enter" && s && !t?.closest?.("button, a")) press("start", s.id);
+      // Enter on a button, a link or the Done fold's summary is that control's own, not a start.
+      else if (e.key === "Enter" && s && !t?.closest?.("button, a, summary")) press("start", s.id);
       else if (e.key === "d" && s?.phase === "passing") press("done", s.id);
       else return;
       e.preventDefault();
