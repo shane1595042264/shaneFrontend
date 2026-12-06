@@ -52,6 +52,8 @@ button.pill:disabled { cursor: default; }
 .source i { width: 8px; height: 8px; border-radius: 50%; background: var(--dim); }
 .sourceLive i { background: var(--ok); box-shadow: 0 0 0 3px rgb(30 188 115 / 0.18); }
 .sourceGit i { background: var(--accent); }
+.sourceBad { color: var(--warn); }
+.sourceBad i { background: var(--warn); }
 
 /* ------------------------------------------------------------ starting, and setting a computer up */
 .banner {

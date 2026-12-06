@@ -490,11 +490,16 @@ export function ArtDesk() {
             </>
           ) : (
             <>
-              {gh && (
+              {gh && (ghError ? (
+                // A poll failed with an older read still on screen: say the list is not current.
+                <span className={cx(styles.source, styles.sourceBad)} title={`${ghError.replace(/\.?$/, ".")} Trying again every ${POLL_MS / 1000} s.`}>
+                  <i />Could not refresh, showing the last read from GitHub
+                </span>
+              ) : (
                 <span className={cx(styles.source, styles.sourceGit)} title={`GitHub, ${gh.updated}`}>
                   <i />From GitHub, updated {ago(gh.updated)}{gh.stale ? " (GitHub is slow to answer)" : ""}
                 </span>
-              )}
+              ))}
               <button type="button" className={cx(styles.btn, styles.go)} onClick={() => start()} disabled={starting != null}>
                 {starting != null ? "Starting" : "Start"}
               </button>
