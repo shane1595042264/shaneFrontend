@@ -53,6 +53,8 @@ export async function createSuggestion(date: string, baseVersionNum: number, con
     body: JSON.stringify({ base_version_num: baseVersionNum, proposed_content: content }),
   });
   if (res.status === 403) throw new Error("CANNOT_SUGGEST_OWN");
+  // SHAN-771: a proposal identical to its base version files nothing.
+  if (res.status === 422) throw new Error("SUGGESTION_UNCHANGED");
   if (!res.ok) throw new Error("Failed to create suggestion");
   return (await res.json()).suggestion as Suggestion;
 }

@@ -53,7 +53,7 @@ Writes:
 | DELETE | /entries/:date/appends/:id | entries:write | none | soft delete; 204. Repeat delete 404s |
 | POST | /entries/:date/revert | entries:write + If-Match | \`{target_version_num}\` | 428/400/409 If-Match; 403 not author; 404 when target_version_num is not a version this entry has (SHAN-530). Reverting to a body that is already current writes nothing and returns the current version (SHAN-770) |
 | DELETE | /entries/:date | entries:write | none | 404 not author; irreversible |
-| POST | /entries/:date/suggestions | suggestions:write | \`{base_version_num, proposed_content}\` (full replacement, no diff format) | 403 if you are the author |
+| POST | /entries/:date/suggestions | suggestions:write | \`{base_version_num, proposed_content}\` (full replacement, no diff format) | 403 if you are the author; 422 if \`proposed_content\` matches the base version's body, nothing is filed (SHAN-771) |
 | PATCH | /suggestions/:id/approve | suggestions:write + If-Match | none | 403 not entry author; 409 \`{currentStatus}\` if it was decided since you read it |
 | PATCH | /suggestions/:id/reject | suggestions:write | \`{reason?}\` max 2000 | 403 not entry author; 409 \`{currentStatus}\` if it was decided since you read it |
 | PATCH | /suggestions/:id/withdraw | suggestions:write | none | 404 no such suggestion; 403 not the proposer; 409 \`{currentStatus}\` if the author decided it since you read it (SHAN-536) |

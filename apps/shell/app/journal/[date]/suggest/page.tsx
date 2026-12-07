@@ -33,6 +33,9 @@ export default function SuggestPage() {
   const [discardConfirmOpen, setDiscardConfirmOpen] = useState(false);
   const skipPromptRef = useRef(false);
   const dirty = content !== initialContent;
+  // The server trims the proposal and refuses one that matches the base
+  // (SHAN-771), so padding alone is not a change worth submitting.
+  const unchanged = content.trim() === initialContent.trim();
 
   // getEntry returns null only for a 404; a thrown load must not fall through
   // to "Entry not found." for an entry that exists.
@@ -161,6 +164,8 @@ export default function SuggestPage() {
     } catch (err: any) {
       if (err.message === "CANNOT_SUGGEST_OWN") {
         setError("This is your entry, so edit it directly instead of suggesting a change.");
+      } else if (err.message === "SUGGESTION_UNCHANGED") {
+        setError("Your suggestion matches the entry as it was, so there is nothing to send. Make an edit first.");
       } else {
         setError(humanizeActionError(err, "Failed to submit suggestion"));
       }
@@ -190,7 +195,8 @@ export default function SuggestPage() {
       <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:gap-2">
         <button
           onClick={submit}
-          disabled={saving || uploading || !content.trim() || content === ""}
+          disabled={saving || uploading || !content.trim() || unchanged}
+          title={unchanged ? "Edit the entry to suggest a change" : undefined}
           className="inline-flex min-h-11 w-full items-center justify-center rounded bg-white px-4 text-sm font-medium text-black hover:bg-gray-200 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
         >
           {saving ? "Submitting…" : uploading ? "Waiting for upload…" : "Submit suggestion"}
