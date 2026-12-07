@@ -51,7 +51,7 @@ Writes:
 | POST | /entries/:date/appends | entries:write | \`{content}\` 1..100k | 403 not author |
 | PATCH | /entries/:date/appends/:id | entries:write | \`{content}\` 1..100k | 404 unless you authored that append on that entry. Saving the text it already has is a 200 that keeps \`editedAt\` and logs no activity |
 | DELETE | /entries/:date/appends/:id | entries:write | none | soft delete; 204. Repeat delete 404s |
-| POST | /entries/:date/revert | entries:write + If-Match | \`{target_version_num}\` | 428/400/409 If-Match; 403 not author; 404 when target_version_num is not a version this entry has (SHAN-530) |
+| POST | /entries/:date/revert | entries:write + If-Match | \`{target_version_num}\` | 428/400/409 If-Match; 403 not author; 404 when target_version_num is not a version this entry has (SHAN-530). Reverting to a body that is already current writes nothing and returns the current version (SHAN-770) |
 | DELETE | /entries/:date | entries:write | none | 404 not author; irreversible |
 | POST | /entries/:date/suggestions | suggestions:write | \`{base_version_num, proposed_content}\` (full replacement, no diff format) | 403 if you are the author |
 | PATCH | /suggestions/:id/approve | suggestions:write + If-Match | none | 403 not entry author; 409 \`{currentStatus}\` if it was decided since you read it |
