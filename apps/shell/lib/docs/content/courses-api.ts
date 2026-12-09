@@ -48,7 +48,7 @@ All writes share PAT bucket \`courses-write\` (60/min). Course mutations are own
 | GET | /:id/review | signed in | none | \`{review, certified}\`: the course's newest review, or null when it was never submitted. The author and the site owner only (404 for anyone else) |
 | PUT | /:id/certification | entries:write | \`{certified: false}\` | Site owner only (403 for anyone else): withdraws a course's certification. \`true\` is a 409, since only a [review](#certification-review) certifies. Returns \`{course}\`. Issued certificates stay valid |
 | DELETE | /:id | entries:write | none | 204, cascades ratings and comments |
-| PUT | /:id/cover | entries:write | multipart \`file\` | Same image ladder as journal: sniffed png/jpeg/gif/webp, 5MB 413, 415 otherwise |
+| PUT | /:id/cover | entries:write | multipart \`file\` | Same image ladder as journal: sniffed png/jpeg/gif/webp, 5MB 413, 415 otherwise. Returns \`{coverUrl}\`, the same URL reads render; re-uploading the same image keeps its \`?v=\`, so cached copies stay valid |
 | DELETE | /:id/cover | entries:write | none | back to the generated cover |
 | PUT | /:id/rating | reactions:write | \`{stars}\` int 1..5 | Upsert per (user, course); returns \`{rating:{average, count, mine}}\` |
 | DELETE | /:id/rating | reactions:write | none | clears yours, returns fresh aggregate |
