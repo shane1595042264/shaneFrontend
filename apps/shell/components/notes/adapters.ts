@@ -1,7 +1,8 @@
-import { deleteComment, listComments, postComment, type Comment, type NoteMeta } from "@/lib/api/comments";
+import { deleteComment, editComment, listComments, postComment, type Comment, type NoteMeta } from "@/lib/api/comments";
 import {
   createReaderNote,
   deleteReaderNote,
+  editReaderNote,
   listReaderNotes,
   type ReaderNote,
   type ReaderSurface,
@@ -21,6 +22,7 @@ export interface NoteRecord {
   meta: NoteMeta | null;
   content: string;
   createdAt: string;
+  editedAt: string | null;
   authorId: string;
   author: { id: string; name: string | null; avatarUrl: string | null } | null;
 }
@@ -34,7 +36,11 @@ export interface NotesAdapter {
   list(): Promise<NoteRecord[]>;
   create(input: { anchor: NoteAnchor; content: string; meta?: NoteMeta }): Promise<NoteRecord>;
   reply(rootId: string, content: string): Promise<NoteRecord>;
+  /** SHAN-775: rewrite a note's text in place; its anchor and replies stay. */
+  edit(id: string, content: string): Promise<NoteRecord>;
   remove(id: string): Promise<void>;
+  /** Only a note's own author can edit it, on either store. */
+  canEdit(note: NoteRecord, viewerId: string | null): boolean;
   canDelete(note: NoteRecord, viewerId: string | null): boolean;
 }
 
@@ -46,6 +52,7 @@ function fromComment(c: Comment): NoteRecord {
     meta: c.meta ?? null,
     content: c.content,
     createdAt: c.createdAt,
+    editedAt: c.editedAt,
     authorId: c.authorId,
     author: c.author,
   };
@@ -59,7 +66,9 @@ export function journalNotesAdapter(date: string, entryAuthorId: string): NotesA
     list: async () => (await listComments(date)).map(fromComment),
     create: async ({ anchor, content, meta }) => fromComment(await postComment(date, content, undefined, anchor, meta)),
     reply: async (rootId, content) => fromComment(await postComment(date, content, rootId)),
+    edit: async (id, content) => fromComment(await editComment(id, content)),
     remove: (id) => deleteComment(id),
+    canEdit: (note, viewerId) => !!viewerId && note.authorId === viewerId,
     // The comment's author, or the entry's author (SHAN-577 delete rule).
     canDelete: (note, viewerId) => !!viewerId && (note.authorId === viewerId || entryAuthorId === viewerId),
   };
@@ -73,6 +82,7 @@ function fromReaderNote(n: ReaderNote): NoteRecord {
     meta: n.meta,
     content: n.content,
     createdAt: n.createdAt,
+    editedAt: n.editedAt,
     authorId: n.userId,
     author: null,
   };
@@ -88,7 +98,9 @@ export function readerNotesAdapter(surface: ReaderSurface, resourceId: string): 
       fromReaderNote(await createReaderNote({ surface, resource: resourceId, content, anchor, meta })),
     reply: async (rootId, content) =>
       fromReaderNote(await createReaderNote({ surface, resource: resourceId, content, parentId: rootId })),
+    edit: async (id, content) => fromReaderNote(await editReaderNote(id, content)),
     remove: (id) => deleteReaderNote(id),
+    canEdit: (note, viewerId) => !!viewerId && note.authorId === viewerId,
     canDelete: (note, viewerId) => !!viewerId && note.authorId === viewerId,
   };
 }

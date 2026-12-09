@@ -172,8 +172,8 @@ export const DOC_PAGES: DocPage[] = [
     description:
       "Bring-your-own-key Explain: key detection and checks, the fixed explain prompt, usage, and private inline notes on blog posts and knowledge cards.",
     body: aiApi,
-    lastModified: "2026-11-25T21:10:00-06:00",
-    bodyFingerprint: "c73bff77",
+    lastModified: "2026-12-09T15:10:00-06:00",
+    bodyFingerprint: "a3188a7a",
   },
   {
     slug: "vocabulary-api",

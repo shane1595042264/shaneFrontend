@@ -39,11 +39,14 @@ Inline notes on blog posts, knowledge cards and courses, private to the reader w
 |---|---|---|
 | GET | /reader-notes?surface=blog, knowledge or course&resource=:id | your notes on one blog post (post id), knowledge card (card id) or course (course id), oldest first |
 | POST | /reader-notes | \`{surface, resource, content 1..10000, anchor?, parentId?, meta?}\`, strict |
+| PATCH | /reader-notes/:id | \`{content 1..10000}\`, strict; your own only, note or reply; answers \`{note}\` |
 | DELETE | /reader-notes/:id | your own only; deletes its replies too |
 
 A note needs \`anchor\` (\`{target, quote, prefix?, suffix?}\`, the same shape as journal inline notes, with \`target\` naming the part of the page: \`body\` on a post, \`definition\` or \`example\` on a card, \`description\` on a course page, and \`<lesson id>.<step index>.<part>\` inside a lesson, where part is \`h\` the heading, \`b\` a teach card's body, \`x\` the explanation and \`y<n>\` the why of choice n). A reply sets \`parentId\` to one of your own top-level notes on the same resource and carries no anchor or meta. \`meta\` is \`{kind: "ai", provider, model}\` on an Explain answer.
 
 The resource must be a page you can read: a knowledge card that exists, a blog post that is not trashed (a draft only if it is yours), a public course, or a private one you created. Anything else, note or reply, is a 404 \`Not found\`, the same answer for a page that does not exist, so a private course or someone's draft cannot be confirmed to exist this way.
+
+An edit changes \`content\` only; the anchor and meta stay as written. \`editedAt\` is null until an edit changes the text, then the time of the latest edit that did; saving a note unchanged leaves it as it was (since 2026-12-09, SHAN-775). An edited note is not filed to knowledge again.
 
 ## Notes become knowledge cards
 

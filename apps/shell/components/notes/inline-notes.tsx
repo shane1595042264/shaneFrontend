@@ -73,7 +73,9 @@ interface UiCtx {
 
 interface ThreadActions {
   reply: (rootId: string, content: string) => Promise<void>;
+  edit: (id: string, content: string) => Promise<void>;
   remove: (id: string) => Promise<void>;
+  canEdit: (n: NoteRecord) => boolean;
   canDelete: (n: NoteRecord) => boolean;
 }
 
@@ -198,6 +200,10 @@ export function NotesProvider({
       const created = await adapterRef.current.reply(rootId, content);
       setNotes((prev) => [...prev, withAuthor(created)]);
     },
+    edit: async (id, content) => {
+      const updated = await adapterRef.current.edit(id, content);
+      setNotes((prev) => prev.map((n) => (n.id === id ? { ...updated, author: updated.author ?? n.author } : n)));
+    },
     remove: async (id) => {
       await adapterRef.current.remove(id);
       // A deleted journal note with replies is re-rooted server-side, so take
@@ -205,6 +211,7 @@ export function NotesProvider({
       // still happened, so drop the note here rather than leave it on screen.
       if (!(await refresh())) setNotes((prev) => prev.filter((n) => n.id !== id));
     },
+    canEdit: (n) => adapterRef.current.canEdit(n, userId),
     canDelete: (n) => adapterRef.current.canDelete(n, userId),
   };
 
@@ -885,6 +892,7 @@ function NoteItem({ n, actions, index }: { n: NoteRecord; actions: ThreadActions
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
   const [deleteFailed, setDeleteFailed] = useState(false);
+  const [editing, setEditing] = useState(false);
   useEffect(() => {
     if (!confirming) return;
     const t = window.setTimeout(() => setConfirming(false), 3500);
@@ -904,7 +912,20 @@ function NoteItem({ n, actions, index }: { n: NoteRecord; actions: ThreadActions
         <div className="flex items-baseline gap-2">
           <span className="truncate text-[13px] font-medium text-gray-100">{n.author?.name?.trim() || "You"}</span>
           <RelativeTime iso={n.createdAt} className="shrink-0 text-[11px] text-gray-400" />
-          {actions.canDelete(n) && (
+          {n.editedAt && <span className="shrink-0 text-[11px] text-gray-400">edited</span>}
+          {actions.canEdit(n) && !editing && (
+            <button
+              type="button"
+              onClick={() => {
+                setConfirming(false);
+                setEditing(true);
+              }}
+              className="ml-auto shrink-0 text-[11px] text-gray-400 opacity-0 transition-opacity hover:text-gray-100 focus-visible:opacity-100 group-hover/note:opacity-100"
+            >
+              Edit
+            </button>
+          )}
+          {actions.canDelete(n) && !editing && (
             <button
               type="button"
               disabled={busy}
@@ -925,7 +946,7 @@ function NoteItem({ n, actions, index }: { n: NoteRecord; actions: ThreadActions
                   setConfirming(false);
                 }
               }}
-              className={`ml-auto shrink-0 text-[11px] transition-opacity ${
+              className={`${actions.canEdit(n) ? "" : "ml-auto "}shrink-0 text-[11px] transition-opacity ${
                 confirming
                   ? "text-red-300 opacity-100"
                   : "text-gray-400 opacity-0 hover:text-red-300 focus-visible:opacity-100 group-hover/note:opacity-100"
@@ -941,9 +962,13 @@ function NoteItem({ n, actions, index }: { n: NoteRecord; actions: ThreadActions
             {n.meta!.model}
           </span>
         )}
-        <div className="prose prose-invert prose-sm mt-1 max-w-none break-words text-[14px] leading-relaxed text-gray-200 prose-p:my-1 prose-a:text-blue-300">
-          <ReactMarkdown remarkPlugins={[remarkGfm]}>{n.content}</ReactMarkdown>
-        </div>
+        {editing ? (
+          <NoteEditor n={n} actions={actions} onDone={() => setEditing(false)} />
+        ) : (
+          <div className="prose prose-invert prose-sm mt-1 max-w-none break-words text-[14px] leading-relaxed text-gray-200 prose-p:my-1 prose-a:text-blue-300">
+            <ReactMarkdown remarkPlugins={[remarkGfm]}>{n.content}</ReactMarkdown>
+          </div>
+        )}
         {deleteFailed && (
           <p role="alert" className="mt-1 text-xs text-red-300">
             Couldn&apos;t delete that note.
@@ -951,6 +976,82 @@ function NoteItem({ n, actions, index }: { n: NoteRecord; actions: ThreadActions
         )}
       </div>
     </motion.li>
+  );
+}
+
+/**
+ * SHAN-775: rewrite a note in place. Fixing a typo used to mean deleting the
+ * note, which on a reader note also deleted its replies. Enter saves,
+ * Shift+Enter is a new line, Escape cancels (and leaves the popover open).
+ */
+function NoteEditor({ n, actions, onDone }: { n: NoteRecord; actions: ThreadActions; onDone: () => void }) {
+  const [text, setText] = useState(n.content);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(false);
+  const next = text.trim();
+  const canSave = !!next && next !== n.content && !busy;
+  const save = async () => {
+    if (!canSave) return;
+    setBusy(true);
+    setError(false);
+    try {
+      await actions.edit(n.id, next);
+      onDone();
+    } catch {
+      setError(true);
+      setBusy(false);
+    }
+  };
+  return (
+    <div className="mt-1.5">
+      <div className="rounded-xl bg-white/[0.04] px-3 py-2 ring-1 ring-inset ring-white/[0.07] transition-colors focus-within:ring-white/20">
+        <label htmlFor={`note-edit-${n.id}`} className="sr-only">
+          Edit note
+        </label>
+        <textarea
+          id={`note-edit-${n.id}`}
+          value={text}
+          autoFocus
+          onFocus={(e) => e.currentTarget.setSelectionRange(e.currentTarget.value.length, e.currentTarget.value.length)}
+          onChange={(e) => setText(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Escape") {
+              e.preventDefault();
+              onDone();
+            } else if (e.key === "Enter" && !e.shiftKey) {
+              e.preventDefault();
+              void save();
+            }
+          }}
+          rows={1}
+          maxLength={10000}
+          className="block max-h-48 min-h-6 w-full resize-none bg-transparent text-[14px] leading-6 text-white outline-none [field-sizing:content]"
+        />
+      </div>
+      <div className="mt-1.5 flex items-center justify-end gap-2">
+        {error && (
+          <p role="alert" className="mr-auto text-xs text-red-300">
+            Couldn&apos;t save that edit.
+          </p>
+        )}
+        <button
+          type="button"
+          onClick={onDone}
+          disabled={busy}
+          className="inline-flex h-7 items-center rounded-full px-3 text-xs text-gray-300 hover:text-white disabled:opacity-60"
+        >
+          Cancel
+        </button>
+        <button
+          type="button"
+          onClick={() => void save()}
+          disabled={!canSave}
+          className="inline-flex h-7 items-center rounded-full bg-white px-3 text-xs font-medium text-black hover:bg-gray-200 disabled:opacity-40"
+        >
+          {busy ? "Saving..." : "Save"}
+        </button>
+      </div>
+    </div>
   );
 }
 
@@ -1077,7 +1178,8 @@ function ThreadPopover({
       onClose();
     };
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      // A note being edited takes Escape to cancel the edit, not the popover.
+      if (e.key === "Escape" && !e.defaultPrevented) onClose();
     };
     document.addEventListener("pointerdown", onDown);
     document.addEventListener("keydown", onKey);

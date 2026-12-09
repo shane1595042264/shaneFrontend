@@ -18,6 +18,8 @@ export interface ReaderNote {
   meta: NoteMeta | null;
   content: string;
   createdAt: string;
+  /** SHAN-775: when an edit last changed the content; null if it never has. */
+  editedAt: string | null;
 }
 
 async function call<T>(path: string, init?: RequestInit): Promise<T> {
@@ -42,5 +44,8 @@ export const createReaderNote = (input: {
   parentId?: string;
   meta?: NoteMeta;
 }) => call<{ note: ReaderNote }>("", { method: "POST", body: JSON.stringify(input) }).then((r) => r.note);
+
+export const editReaderNote = (id: string, content: string) =>
+  call<{ note: ReaderNote }>(`/${id}`, { method: "PATCH", body: JSON.stringify({ content }) }).then((r) => r.note);
 
 export const deleteReaderNote = (id: string) => call<void>(`/${id}`, { method: "DELETE" });
