@@ -17,6 +17,7 @@ import knowledgeApi from "./content/knowledge-api";
 import aiApi from "./content/ai-api";
 import vocabularyApi from "./content/vocabulary-api";
 import trainingPlansApi from "./content/training-plans-api";
+import humorApi from "./content/humor-api";
 import elementsDirectory from "./content/elements-directory";
 
 export interface DocPage {
@@ -82,8 +83,8 @@ export const DOC_PAGES: DocPage[] = [
     description:
       "JWTs vs personal access tokens, minting, scopes, rate limits, and identifying yourself.",
     body: auth,
-    lastModified: "2026-11-26T21:10:00-06:00",
-    bodyFingerprint: "4f558a40",
+    lastModified: "2026-12-09T22:50:00-06:00",
+    bodyFingerprint: "7ae35389",
   },
   {
     slug: "conventions",
@@ -194,13 +195,22 @@ export const DOC_PAGES: DocPage[] = [
     bodyFingerprint: "e575cfc4",
   },
   {
+    slug: "humor-api",
+    title: "Humor API",
+    description:
+      "The private joke bank: clip links with server-side URL normalization and duplicate detection, the watch queue, and the analysis fields the page renders.",
+    body: humorApi,
+    lastModified: "2026-12-09T23:48:00-06:00",
+    bodyFingerprint: "fe854774",
+  },
+  {
     slug: "elements-directory",
     title: "Elements Directory",
     description:
       "Every element on the periodic table with its route, backend mount, and auth model.",
     body: elementsDirectory,
-    lastModified: "2026-12-05T11:53:00-06:00",
-    bodyFingerprint: "16b3018e",
+    lastModified: "2026-12-09T22:50:00-06:00",
+    bodyFingerprint: "012d8af6",
   },
 ];
 

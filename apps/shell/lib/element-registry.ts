@@ -23,6 +23,7 @@ import documentationManifest from "@/app/docs/manifest";
 import blogManifest from "@/app/blog/manifest";
 import veilManifest from "@/app/veil/manifest";
 import artDeskManifest from "@/app/art-desk/manifest";
+import humorManifest from "@/app/humor/manifest";
 
 // External links and coming-soon elements that don't have route folders
 const externalElements: ElementConfig[] = [
@@ -122,5 +123,6 @@ export const allElements: ElementConfig[] = [
   blogManifest,
   veilManifest,
   artDeskManifest,
+  humorManifest,
   ...externalElements,
 ];

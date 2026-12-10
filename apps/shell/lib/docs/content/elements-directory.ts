@@ -87,6 +87,11 @@ const API_FACTS: Record<string, ApiFacts> = {
     auth: "authed only, owner-scoped",
     what: "AM/PM routine tracker",
   },
+  humor: {
+    mount: "/api/humor",
+    auth: "authed only, owner-scoped; PATs need humor:write, reads included",
+    what: "private joke bank: clip links an agent watches and tags for video edits, see [Humor API](/docs/humor-api)",
+  },
   practice: {
     mount: "/api/practice",
     auth: "authed, practice:write writes",

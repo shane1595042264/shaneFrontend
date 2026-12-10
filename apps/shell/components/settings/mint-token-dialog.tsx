@@ -16,6 +16,7 @@ const SCOPE_OPTIONS = [
   { value: "knowledge:write", description: "Push vocabulary and notes (what Nibbler uses)" },
   { value: "practice:write", description: "Configure and log practice sessions" },
   { value: "trips:write", description: "Upload, edit and delete your own trip HTML" },
+  { value: "humor:write", description: "Read and write your Humor joke bank: add clips, record watch results" },
 ] as const;
 
 const PRIMARY_BUTTON =

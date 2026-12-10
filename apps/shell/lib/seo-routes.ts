@@ -25,6 +25,9 @@ export const CRAWLER_DISALLOW: string[] = [
   // Personal routine tracker — fully AuthGate-wrapped, so anonymous crawlers
   // see only the sign-in gate (thin/soft-404). Same category as the tools above.
   "/skincare",
+  // Private joke bank, AuthGate-wrapped like /skincare: a crawler gets only
+  // the sign-in gate.
+  "/humor",
   // Trip-planning groups (index, /new, /[slug], /[slug]/day/[day]) are all
   // AuthGate-wrapped — anonymous crawlers see only the sign-in gate. The public
   // /trips index and /trips/[slug] itineraries stay crawlable; only this

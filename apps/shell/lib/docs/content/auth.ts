@@ -29,7 +29,7 @@ curl -X POST https://shanebackend-production.up.railway.app/api/auth/tokens \\
 
 ## Scopes
 
-\`entries:write\`, \`suggestions:write\`, \`comments:write\`, \`reactions:write\`, \`knowledge:write\`, \`trips:write\`, \`practice:write\`
+\`entries:write\`, \`suggestions:write\`, \`comments:write\`, \`reactions:write\`, \`knowledge:write\`, \`trips:write\`, \`practice:write\`, \`humor:write\`
 
 A PAT without the required scope gets 403 \`Token missing required scope: <scope>\`. A route shared by several features accepts any one of their scopes and says so: journal image uploads take \`entries:write\`, \`suggestions:write\`, \`comments:write\` or \`knowledge:write\` and answer 403 \`Token missing required scope: one of entries:write, suggestions:write, comments:write, knowledge:write\` otherwise. Some routes need only authentication, no scope.
 
@@ -45,6 +45,7 @@ A PAT without the required scope gets 403 \`Token missing required scope: <scope
 | scoreboard-write | 60 | all scoreboard writes |
 | tea-entries-write | 30 | tea writes |
 | skincare-write | 60 | skincare writes |
+| humor-write | 60 | humor writes |
 | knowledge-notes-single / -batch | 30 / 5 | note ingest |
 | knowledge-entries-write | 30 | knowledge entry create, edit, delete, bulk-delete; connection create, delete |
 | knowledge-enrich | 10 | knowledge entry enrich (one LLM call each) |
@@ -60,6 +61,8 @@ The loans ledger (\`/api/loans\`, Who Owes Me) is browser-session only, reads in
 Tea entries (\`/api/tea-entries\`) take \`entries:write\` for reads as well as writes. Without it the list answers 403 \`Token missing required scope: entries:write\`, and \`GET /api/tea-entries/:id\` treats the PAT like anyone else: 401 \`PIN required\` until it sends the right \`X-Tea-Pin\`, and the entry's PIN is never in the response.
 
 Skincare (\`/api/skincare\`) is the same: \`GET /api/skincare\` and \`GET /api/skincare/search\` need \`entries:write\`, like every skincare write, and answer 403 \`Token missing required scope: entries:write\` without it.
+
+The Humor joke bank (\`/api/humor\`) has a scope of its own, \`humor:write\`, and it covers reads too: \`GET /api/humor\` and \`GET /api/humor/:id\` answer 403 \`Token missing required scope: humor:write\` without it, like every humor write. See [Humor API](/docs/humor-api).
 
 Journal image uploads have a separate 100 per rolling 24h per-user quota (applies to JWTs too) with an honest \`Retry-After\`.
 
