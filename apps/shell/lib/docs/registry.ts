@@ -18,6 +18,7 @@ import aiApi from "./content/ai-api";
 import vocabularyApi from "./content/vocabulary-api";
 import trainingPlansApi from "./content/training-plans-api";
 import humorApi from "./content/humor-api";
+import wheelsApi from "./content/wheels-api";
 import elementsDirectory from "./content/elements-directory";
 
 export interface DocPage {
@@ -83,8 +84,8 @@ export const DOC_PAGES: DocPage[] = [
     description:
       "JWTs vs personal access tokens, minting, scopes, rate limits, and identifying yourself.",
     body: auth,
-    lastModified: "2026-12-09T22:50:00-06:00",
-    bodyFingerprint: "7ae35389",
+    lastModified: "2026-12-13T03:30:00-06:00",
+    bodyFingerprint: "b5fddfbb",
   },
   {
     slug: "conventions",
@@ -204,13 +205,22 @@ export const DOC_PAGES: DocPage[] = [
     bodyFingerprint: "fe854774",
   },
   {
+    slug: "wheels-api",
+    title: "Spin Wheel API",
+    description:
+      "Saved spin wheels: named lists of options to load and spin again, with case-insensitive name clashes answered as a 409.",
+    body: wheelsApi,
+    lastModified: "2026-12-13T03:30:00-06:00",
+    bodyFingerprint: "311898ec",
+  },
+  {
     slug: "elements-directory",
     title: "Elements Directory",
     description:
       "Every element on the periodic table with its route, backend mount, and auth model.",
     body: elementsDirectory,
-    lastModified: "2026-12-09T22:50:00-06:00",
-    bodyFingerprint: "012d8af6",
+    lastModified: "2026-12-13T03:30:00-06:00",
+    bodyFingerprint: "ddb83402",
   },
 ];
 

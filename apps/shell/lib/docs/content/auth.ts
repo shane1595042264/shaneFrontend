@@ -45,6 +45,7 @@ A PAT without the required scope gets 403 \`Token missing required scope: <scope
 | scoreboard-write | 60 | all scoreboard writes |
 | tea-entries-write | 30 | tea writes |
 | skincare-write | 60 | skincare writes |
+| wheels-write | 60 | spin wheel writes |
 | humor-write | 60 | humor writes |
 | knowledge-notes-single / -batch | 30 / 5 | note ingest |
 | knowledge-entries-write | 30 | knowledge entry create, edit, delete, bulk-delete; connection create, delete |
@@ -61,6 +62,8 @@ The loans ledger (\`/api/loans\`, Who Owes Me) is browser-session only, reads in
 Tea entries (\`/api/tea-entries\`) take \`entries:write\` for reads as well as writes. Without it the list answers 403 \`Token missing required scope: entries:write\`, and \`GET /api/tea-entries/:id\` treats the PAT like anyone else: 401 \`PIN required\` until it sends the right \`X-Tea-Pin\`, and the entry's PIN is never in the response.
 
 Skincare (\`/api/skincare\`) is the same: \`GET /api/skincare\` and \`GET /api/skincare/search\` need \`entries:write\`, like every skincare write, and answer 403 \`Token missing required scope: entries:write\` without it.
+
+Saved spin wheels (\`/api/wheels\`) follow skincare: every route, reads included, needs \`entries:write\`. See [Spin Wheel API](/docs/wheels-api).
 
 The Humor joke bank (\`/api/humor\`) has a scope of its own, \`humor:write\`, and it covers reads too: \`GET /api/humor\` and \`GET /api/humor/:id\` answer 403 \`Token missing required scope: humor:write\` without it, like every humor write. See [Humor API](/docs/humor-api).
 

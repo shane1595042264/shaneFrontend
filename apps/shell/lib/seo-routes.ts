@@ -28,6 +28,8 @@ export const CRAWLER_DISALLOW: string[] = [
   // Private joke bank, AuthGate-wrapped like /skincare: a crawler gets only
   // the sign-in gate.
   "/humor",
+  // Saved spin wheels, AuthGate-wrapped like /skincare.
+  "/wheel",
   // Trip-planning groups (index, /new, /[slug], /[slug]/day/[day]) are all
   // AuthGate-wrapped — anonymous crawlers see only the sign-in gate. The public
   // /trips index and /trips/[slug] itineraries stay crawlable; only this

@@ -92,6 +92,11 @@ const API_FACTS: Record<string, ApiFacts> = {
     auth: "authed only, owner-scoped; PATs need humor:write, reads included",
     what: "private joke bank: clip links an agent watches and tags for video edits, see [Humor API](/docs/humor-api)",
   },
+  wheel: {
+    mount: "/api/wheels",
+    auth: "authed only, owner-scoped; PATs need entries:write, reads included",
+    what: "saved spin wheels (the spin itself runs in the browser), see [Spin Wheel API](/docs/wheels-api)",
+  },
   practice: {
     mount: "/api/practice",
     auth: "authed, practice:write writes",
