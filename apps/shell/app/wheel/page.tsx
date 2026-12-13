@@ -222,7 +222,10 @@ function WheelContent() {
   }
 
   function removeEntry(index: number) {
+    // The editor follows its entry by index: removing a row above it shifts
+    // that entry up one, and without the shift Save would overwrite the next.
     if (editing?.index === index) setEditing(null);
+    else if (editing && editing.index > index) setEditing({ ...editing, index: editing.index - 1 });
     changeEntries(entries.filter((_, i) => i !== index));
   }
 
