@@ -66,6 +66,53 @@ export type HumorPatch = Partial<{
   watchedAt: string | null;
 }>;
 
+/** How the agent's last pass over a playlist went; null until it has run once. */
+export type HumorPlaylistSyncStatus = "ok" | "failed";
+
+/**
+ * A playlist or saved collection (/api/humor/playlists). The site only stores
+ * it and the agent's report of its last sync: a local agent opens `url`, posts
+ * every clip in it through POST /api/humor, then PATCHes the four `lastSync*` /
+ * `itemCount` fields. The site never fetches the playlist itself.
+ */
+export interface HumorPlaylist {
+  id: string;
+  /** Stored canonical, by the same normalizeHumorUrl as an entry's url. */
+  url: string;
+  platform: HumorPlatform;
+  title: string | null;
+  note: string | null;
+  lastSyncedAt: string | null;
+  lastSyncStatus: HumorPlaylistSyncStatus | null;
+  /** Why the last sync failed, up to 1000 chars. */
+  lastSyncError: string | null;
+  /** Clips the agent found in the playlist on its last sync. */
+  itemCount: number | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface HumorPlaylistList {
+  /** Newest first, at most 200; the route does not page. */
+  playlists: HumorPlaylist[];
+}
+
+export interface HumorPlaylistCreateInput {
+  url: string;
+  title?: string | null;
+  note?: string | null;
+}
+
+/** `url` is not editable, as on an entry: a different link is a different playlist. */
+export type HumorPlaylistPatch = Partial<{
+  title: string | null;
+  note: string | null;
+  lastSyncedAt: string | null;
+  lastSyncStatus: HumorPlaylistSyncStatus | null;
+  lastSyncError: string | null;
+  itemCount: number | null;
+}>;
+
 /** A non-OK response, carrying the status for callers that branch on it. */
 export class HumorApiError extends Error {
   constructor(
@@ -81,6 +128,8 @@ export class HumorApiError extends Error {
  * The 409 from POST /api/humor: the same link (after the server's URL
  * normalization) is already in the caller's bank. Carries the existing entry's
  * id so the page can take the user to it instead of a dead-end error string.
+ * POST /api/humor/playlists answers a repeat the same way, and there `id` is
+ * the existing playlist's.
  */
 export class DuplicateHumorError extends HumorApiError {
   constructor(
@@ -150,6 +199,26 @@ export const updateHumorEntry = (id: string, patch: HumorPatch) =>
 
 export const deleteHumorEntry = (id: string) =>
   api<void>(`/${encodeURIComponent(id)}`, { method: "DELETE" });
+
+// ---- Playlists ----
+
+export function listHumorPlaylists(signal?: AbortSignal): Promise<HumorPlaylistList> {
+  return api<HumorPlaylistList>("/playlists", { cache: "no-store", signal });
+}
+
+/** 201 with the new playlist, never synced. Throws DuplicateHumorError (the existing playlist's id) on a 409. */
+export const createHumorPlaylist = (input: HumorPlaylistCreateInput) =>
+  api<HumorPlaylist>("/playlists", { method: "POST", body: JSON.stringify(input) });
+
+export const updateHumorPlaylist = (id: string, patch: HumorPlaylistPatch) =>
+  api<HumorPlaylist>(`/playlists/${encodeURIComponent(id)}`, {
+    method: "PATCH",
+    body: JSON.stringify(patch),
+  });
+
+/** 204. The clips the playlist brought into the bank stay there. */
+export const deleteHumorPlaylist = (id: string) =>
+  api<void>(`/playlists/${encodeURIComponent(id)}`, { method: "DELETE" });
 
 // ---- Canonical clip URL, v2 ----
 //

@@ -84,8 +84,8 @@ export const DOC_PAGES: DocPage[] = [
     description:
       "JWTs vs personal access tokens, minting, scopes, rate limits, and identifying yourself.",
     body: auth,
-    lastModified: "2026-12-13T03:30:00-06:00",
-    bodyFingerprint: "b5fddfbb",
+    lastModified: "2026-12-13T08:25:00-06:00",
+    bodyFingerprint: "3d1ade52",
   },
   {
     slug: "conventions",
@@ -199,10 +199,10 @@ export const DOC_PAGES: DocPage[] = [
     slug: "humor-api",
     title: "Humor API",
     description:
-      "The private joke bank: clip links with server-side URL normalization and duplicate detection, the watch queue, and the analysis fields the page renders.",
+      "The private joke bank: clip links with server-side URL normalization and duplicate detection, the watch queue, the analysis fields the page renders, and playlists an agent pulls clips from.",
     body: humorApi,
-    lastModified: "2026-12-09T23:48:00-06:00",
-    bodyFingerprint: "fe854774",
+    lastModified: "2026-12-13T09:05:00-06:00",
+    bodyFingerprint: "e539610e",
   },
   {
     slug: "wheels-api",
@@ -219,8 +219,8 @@ export const DOC_PAGES: DocPage[] = [
     description:
       "Every element on the periodic table with its route, backend mount, and auth model.",
     body: elementsDirectory,
-    lastModified: "2026-12-13T03:30:00-06:00",
-    bodyFingerprint: "ddb83402",
+    lastModified: "2026-12-13T08:25:00-06:00",
+    bodyFingerprint: "6040f29c",
   },
 ];
 

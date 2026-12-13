@@ -7,6 +7,7 @@ import { LoadError } from "@/components/load-error";
 import { AddClipForm } from "@/components/humor/add-clip-form";
 import { ClipCard, clipCardDomId } from "@/components/humor/clip-card";
 import { ClipCardSkeletons } from "@/components/humor/clip-skeleton";
+import { PlaylistsPanel } from "@/components/humor/playlists-panel";
 import {
   createHumorEntry,
   deleteHumorEntry,
@@ -431,6 +432,9 @@ function HumorContent() {
           </p>
         )}
       </div>
+
+      {/* Self-contained: its own list, add form and errors; the clip list below is untouched by it. */}
+      <PlaylistsPanel className="mt-4" />
 
       <div className="mb-4 mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
         <div role="group" aria-label="Shelf" className="flex flex-wrap gap-1.5">

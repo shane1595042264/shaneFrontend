@@ -1,8 +1,11 @@
 import { ClipCardSkeletons } from "@/components/humor/clip-skeleton";
+import { PlaylistsPanelSkeleton } from "@/components/humor/playlist-skeleton";
 
 // humor/layout.tsx is a passthrough, so this skeleton renders the page's own
 // container (mx-auto max-w-3xl px-4 py-12): the header, the paste box, the
-// filter row and the card list from humor/page.tsx.
+// playlists panel, the filter row and the card list from humor/page.tsx. The
+// panel's 2.75rem is the page's notice line under the paste box (mt-2 plus
+// min-h-5) and the panel's own mt-4.
 export default function HumorLoading() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-12">
@@ -22,7 +25,9 @@ export default function HumorLoading() {
         </div>
       </div>
 
-      <div className="mb-4 mt-[3.25rem] flex flex-col gap-3 sm:flex-row sm:items-center">
+      <PlaylistsPanelSkeleton className="mt-[2.75rem]" />
+
+      <div className="mb-4 mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
         <div className="flex gap-1.5">
           <div className="h-8 w-12 rounded-full bg-white/8 animate-pulse" />
           <div className="h-8 w-20 rounded-full bg-white/8 animate-pulse" />

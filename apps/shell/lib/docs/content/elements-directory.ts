@@ -90,7 +90,7 @@ const API_FACTS: Record<string, ApiFacts> = {
   humor: {
     mount: "/api/humor",
     auth: "authed only, owner-scoped; PATs need humor:write, reads included",
-    what: "private joke bank: clip links an agent watches and tags for video edits, see [Humor API](/docs/humor-api)",
+    what: "private joke bank: clip links an agent watches and tags for video edits, plus playlists an agent pulls every clip from, see [Humor API](/docs/humor-api)",
   },
   wheel: {
     mount: "/api/wheels",

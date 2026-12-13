@@ -65,7 +65,7 @@ Skincare (\`/api/skincare\`) is the same: \`GET /api/skincare\` and \`GET /api/s
 
 Saved spin wheels (\`/api/wheels\`) follow skincare: every route, reads included, needs \`entries:write\`. See [Spin Wheel API](/docs/wheels-api).
 
-The Humor joke bank (\`/api/humor\`) has a scope of its own, \`humor:write\`, and it covers reads too: \`GET /api/humor\` and \`GET /api/humor/:id\` answer 403 \`Token missing required scope: humor:write\` without it, like every humor write. See [Humor API](/docs/humor-api).
+The Humor joke bank (\`/api/humor\`) has a scope of its own, \`humor:write\`, and it covers reads too: \`GET /api/humor\`, \`GET /api/humor/:id\` and \`GET /api/humor/playlists\` answer 403 \`Token missing required scope: humor:write\` without it, like every humor write. See [Humor API](/docs/humor-api).
 
 Journal image uploads have a separate 100 per rolling 24h per-user quota (applies to JWTs too) with an honest \`Retry-After\`.
 

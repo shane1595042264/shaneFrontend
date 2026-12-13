@@ -235,9 +235,9 @@ function AnalysisSection({ analysis }: { analysis: HumorEntry["analysis"] }) {
 /**
  * A two-click delete rather than window.confirm: a native modal blocks the page
  * (and every browser-automation E2E run) until it is dismissed. Same pattern as
- * app/practice/plans/[planId]/page.tsx.
+ * app/practice/plans/[planId]/page.tsx. Also the playlists panel's delete.
  */
-function DeleteButton({
+export function DeleteButton({
   label,
   disabled,
   onConfirm,
