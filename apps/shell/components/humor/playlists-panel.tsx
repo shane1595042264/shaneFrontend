@@ -14,7 +14,7 @@ import {
   HumorApiError,
   listHumorPlaylists,
   normalizeClipUrlInput,
-  normalizeHumorUrl,
+  normalizePlaylistUrl,
   type HumorPlaylist,
 } from "@/lib/api/humor";
 import { RelativeTime } from "@/lib/format-time";
@@ -234,12 +234,13 @@ export function PlaylistsPanel({ className = "" }: { className?: string }) {
     return () => clearTimeout(t);
   }, [flashId]);
 
-  // The url the server would store for what is typed, as the add-clip form
-  // works it out: the badge reads its platform, and a loaded playlist with that
-  // url is the one the server would 409 with. All of them are loaded (the
-  // route returns up to 200), so this check is the server's answer early.
+  // The url the server would store for what is typed (normalizePlaylistUrl, so
+  // a trailing slash or none is the same playlist): the badge reads its
+  // platform, and a loaded playlist with that url is the one the server would
+  // 409 with. All of them are loaded (the route returns up to 200), so this
+  // check is the server's answer early.
   const candidate = normalizeClipUrlInput(url);
-  const canonical = candidate ? normalizeHumorUrl(candidate) : null;
+  const canonical = candidate ? normalizePlaylistUrl(candidate) : null;
   const platform = canonical ? detectHumorPlatform(canonical) : null;
   const typedDuplicate = canonical ? (playlists?.find((p) => p.url === canonical) ?? null) : null;
   const duplicateId = duplicate ?? typedDuplicate?.id ?? null;
@@ -265,7 +266,7 @@ export function PlaylistsPanel({ className = "" }: { className?: string }) {
       urlRef.current?.focus();
       return;
     }
-    if (normalized.length > HUMOR_URL_MAX || normalizeHumorUrl(normalized).length > HUMOR_URL_MAX) {
+    if (normalized.length > HUMOR_URL_MAX || normalizePlaylistUrl(normalized).length > HUMOR_URL_MAX) {
       setInvalid(`That link is longer than ${HUMOR_URL_MAX} characters.`);
       return;
     }

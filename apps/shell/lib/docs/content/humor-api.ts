@@ -128,7 +128,7 @@ A playlist is a link to a list of clips: an Instagram saved collection, a YouTub
 \`\`\`json
 {
   "id": "0b8e6a52-6d1f-4f43-9a0e-2c5b7e9d1a34",
-  "url": "https://instagram.com/someone/saved/funny/18000000000000000/",
+  "url": "https://instagram.com/someone/saved/funny/18000000000000000",
   "platform": "instagram",
   "title": "Funny",
   "note": null,
@@ -143,7 +143,7 @@ A playlist is a link to a list of clips: an Instagram saved collection, a YouTub
 
 | Field | Notes |
 |---|---|
-| \`url\` | http or https, at most 2048 chars as sent and as stored, stored canonical by the same rules as an entry's (see [URL normalization and duplicates](#url-normalization-and-duplicates)). Not editable; a different link is a different playlist |
+| \`url\` | http or https, at most 2048 chars as sent and as stored, stored canonical by the same rules as an entry's (see [URL normalization and duplicates](#url-normalization-and-duplicates)) and then without trailing slashes on its path (below). Not editable; a different link is a different playlist |
 | \`platform\` | derived by the server from the stored url with the same host table as an entry, never sent |
 | \`title\` | the name the page shows, up to 300 chars, trimmed; blank is stored as null and the page shows the url instead |
 | \`note\` | up to 2000 chars, trimmed; blank is stored as null |
@@ -152,14 +152,15 @@ A playlist is a link to a list of clips: an Instagram saved collection, a YouTub
 | \`lastSyncError\` | why the last sync failed, up to 1000 chars, trimmed; null otherwise |
 | \`itemCount\` | how many clips the agent found in the playlist on its last successful sync, an integer of 0 or more; null until then |
 
-A playlist page is usually its platform's "any other path", so normalization keeps the part that names the list and drops share tracking:
+A playlist page is usually its platform's "any other path", so normalization keeps the part that names the list and drops share tracking. A playlist's url then also loses every trailing \`/\` of its path, never of its query, so the same list pasted with and without one, such as an Instagram saved collection, is one playlist and the second paste is a 409:
 
 | Pasted | Stored | \`platform\` |
 |---|---|---|
 | \`https://www.youtube.com/playlist?list=PL123abc&si=xyz\` | \`https://youtube.com/playlist?list=PL123abc\` | \`youtube\` |
-| \`https://www.instagram.com/someone/saved/funny/18000000000000000/?igsh=abc\` | \`https://instagram.com/someone/saved/funny/18000000000000000/\` | \`instagram\` |
+| \`https://www.instagram.com/someone/saved/funny/18000000000000000/?igsh=abc\` | \`https://instagram.com/someone/saved/funny/18000000000000000\` | \`instagram\` |
 | \`https://www.tiktok.com/@someone/collection/funny-7300000000000000000?is_from_webapp=1\` | \`https://tiktok.com/@someone/collection/funny-7300000000000000000\` | \`tiktok\` |
 | \`https://space.bilibili.com/123456789/favlist?fid=123456&spm_id_from=333.1007.0.0\` | \`https://space.bilibili.com/123456789/favlist?fid=123456\` | \`other\` |
+| \`https://space.bilibili.com/123456789/favlist/?fid=123456\` | \`https://space.bilibili.com/123456789/favlist?fid=123456\` | \`other\` |
 
 | Method | Path | Body or query | Notes |
 |---|---|---|---|

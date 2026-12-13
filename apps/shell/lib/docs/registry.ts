@@ -201,8 +201,8 @@ export const DOC_PAGES: DocPage[] = [
     description:
       "The private joke bank: clip links with server-side URL normalization and duplicate detection, the watch queue, the analysis fields the page renders, and playlists an agent pulls clips from.",
     body: humorApi,
-    lastModified: "2026-12-13T09:05:00-06:00",
-    bodyFingerprint: "e539610e",
+    lastModified: "2026-12-13T09:45:00-06:00",
+    bodyFingerprint: "944f90ea",
   },
   {
     slug: "wheels-api",
