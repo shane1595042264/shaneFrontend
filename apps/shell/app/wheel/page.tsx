@@ -174,6 +174,23 @@ function WheelContent() {
 
   useEffect(load, [load]);
 
+  // A restored draft's baseline is the wheel as it was saved when the draft
+  // was written; it may have been edited or renamed since on another device.
+  // The server copy becomes the baseline, and a draft with no unsaved changes
+  // takes its entries too, so the screen never passes a stale copy off as
+  // saved and Save changes never writes over an edit it did not show.
+  // Local saves and deletes keep `loaded` equal to the list, so this is a
+  // no-op for them.
+  useEffect(() => {
+    if (!templates || !loaded) return;
+    const server = templates.find((t) => t.id === loaded.id);
+    if (!server || (server.name === loaded.name && sameEntries(server.entries, loaded.entries))) return;
+    if (sameEntries(entries, loaded.entries)) changeEntries(server.entries);
+    setLoaded({ id: server.id, name: server.name, entries: server.entries });
+    // Runs when the list arrives, not on every edit to the slices.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [templates]);
+
   /** Every edit to the slices invalidates the last result's index. */
   function changeEntries(next: string[]) {
     setEntries(next);
