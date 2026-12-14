@@ -11,6 +11,7 @@ import {
   DuplicateWheelError,
   listWheels,
   updateWheel,
+  WheelApiError,
   WHEEL_ENTRIES_MAX,
   WHEEL_ENTRY_MAX,
   WHEEL_NAME_MAX,
@@ -132,6 +133,7 @@ function WheelContent() {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [saveName, setSaveName] = useState("");
   const [duplicate, setDuplicate] = useState<{ id: string; name: string } | null>(null);
+  const [renaming, setRenaming] = useState<{ id: string; text: string; error: string | null } | null>(null);
   const [status, setStatus] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -320,8 +322,48 @@ function WheelContent() {
       // The slices stay on screen; they are just no longer tied to a saved wheel.
       if (loaded?.id === t.id) setLoaded(null);
       if (duplicate?.id === t.id) setDuplicate(null);
+      if (renaming?.id === t.id) setRenaming(null);
       setStatus(`Deleted “${t.name}”.`);
     }, "Failed to delete the wheel");
+  }
+
+  function renameTemplate(t: WheelTemplate) {
+    if (!renaming || renaming.id !== t.id) return;
+    const name = renaming.text.trim();
+    // Blank or unchanged is a cancel, not a request. A change of case only is a
+    // real rename: the server compares the row with itself, so it is no clash.
+    if (!name || name === t.name) {
+      setRenaming(null);
+      return;
+    }
+    void run(async () => {
+      try {
+        const updated = await updateWheel(t.id, { name });
+        // A rename moves updatedAt, so the server lists it first too.
+        setTemplates((list) => [updated, ...(list ?? []).filter((x) => x.id !== t.id)]);
+        // Only the label follows: the entries and the last result stay put.
+        setLoaded((l) => (l && l.id === t.id ? { ...l, name: updated.name } : l));
+        // The Replace prompt named this wheel by its old name.
+        setDuplicate((d) => (d?.id === t.id ? null : d));
+        setRenaming(null);
+        setStatus(`Renamed “${t.name}” to “${updated.name}”.`);
+      } catch (err) {
+        if (err instanceof DuplicateWheelError) {
+          setRenaming((r) => (r && r.id === t.id ? { ...r, error: `You already have a wheel called “${name}”.` } : r));
+          return;
+        }
+        if (err instanceof WheelApiError && err.status === 404) {
+          // Deleted in another tab: the same outcome as deleting it here.
+          setTemplates((list) => (list ?? []).filter((x) => x.id !== t.id));
+          setLoaded((l) => (l?.id === t.id ? null : l));
+          setDuplicate((d) => (d?.id === t.id ? null : d));
+          setRenaming(null);
+          setStatus(`“${t.name}” was already deleted.`);
+          return;
+        }
+        throw err;
+      }
+    }, "Failed to rename the wheel");
   }
 
   function newWheel() {
@@ -541,11 +583,47 @@ function WheelContent() {
                     loaded?.id === t.id ? "border-white/30 bg-white/[0.05]" : "border-white/[0.08] bg-white/[0.025]"
                   }`}
                 >
-                  <p className="break-words font-medium text-white">{t.name}</p>
+                  {renaming?.id === t.id ? (
+                    <form
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        renameTemplate(t);
+                      }}
+                    >
+                      <input
+                        autoFocus
+                        value={renaming.text}
+                        onChange={(e) => setRenaming({ id: t.id, text: e.target.value, error: null })}
+                        onKeyDown={(e) => {
+                          if (e.key === "Escape") setRenaming(null);
+                        }}
+                        maxLength={WHEEL_NAME_MAX}
+                        aria-label={`New name for ${t.name}`}
+                        aria-invalid={renaming.error !== null}
+                        aria-describedby={renaming.error ? `wheel-rename-error-${t.id}` : undefined}
+                        className={`${inputCls} w-full`}
+                      />
+                      {renaming.error && (
+                        <p id={`wheel-rename-error-${t.id}`} className="mt-1 text-xs text-red-400">
+                          {renaming.error}
+                        </p>
+                      )}
+                      <div className="mt-3 flex items-center gap-4">
+                        <button type="submit" disabled={busy} className={linkBtnCls}>
+                          Save name
+                        </button>
+                        <button type="button" onClick={() => setRenaming(null)} className={linkBtnCls}>
+                          Cancel
+                        </button>
+                      </div>
+                    </form>
+                  ) : (
+                    <p className="break-words font-medium text-white">{t.name}</p>
+                  )}
                   <p className="mt-0.5 text-xs text-gray-400">
                     {t.entries.length} {t.entries.length === 1 ? "entry" : "entries"}
                   </p>
-                  <div className="mt-3 flex items-center gap-4">
+                  <div className={`mt-3 flex items-center gap-4 ${renaming?.id === t.id ? "hidden" : ""}`}>
                     {/* Not while a write is pending, like New wheel: its response
                         re-ties the screen to the wheel it wrote, so a wheel loaded
                         meanwhile would show under that wheel's name and Save
@@ -558,6 +636,15 @@ function WheelContent() {
                       className={linkBtnCls}
                     >
                       Load
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setRenaming({ id: t.id, text: t.name, error: null })}
+                      disabled={busy}
+                      aria-label={`Rename ${t.name}`}
+                      className={linkBtnCls}
+                    >
+                      Rename
                     </button>
                     <DeleteButton label={t.name} disabled={busy} onConfirm={() => removeTemplate(t)} />
                   </div>
