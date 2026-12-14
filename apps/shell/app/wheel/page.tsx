@@ -546,10 +546,14 @@ function WheelContent() {
                     {t.entries.length} {t.entries.length === 1 ? "entry" : "entries"}
                   </p>
                   <div className="mt-3 flex items-center gap-4">
+                    {/* Not while a write is pending, like New wheel: its response
+                        re-ties the screen to the wheel it wrote, so a wheel loaded
+                        meanwhile would show under that wheel's name and Save
+                        changes would overwrite it. */}
                     <button
                       type="button"
                       onClick={() => loadTemplate(t)}
-                      disabled={spinning}
+                      disabled={spinning || busy}
                       aria-label={`Load ${t.name}`}
                       className={linkBtnCls}
                     >
