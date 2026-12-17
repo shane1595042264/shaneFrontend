@@ -42,6 +42,9 @@ export const CRAWLER_DISALLOW: string[] = [
   "/trips/new",
   // Blitz sync hand-off popup (SHAN-443): AuthGate-wrapped, single purpose.
   "/blitz/connect",
+  // MCP connector sign-in (Google, then Allow/Deny): AuthGate-wrapped and only
+  // meaningful with the query an MCP client builds.
+  "/oauth",
   // Kept explicitly even though "/journal" already covers it: tea entries are
   // a separate PIN-gated feature that merely lives under this path, so it must
   // stay disallowed if the journal tree ever moves.

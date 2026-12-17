@@ -100,10 +100,10 @@ export const DOC_PAGES: DocPage[] = [
     slug: "mcp",
     title: "MCP Server",
     description:
-      "Use the whole API from Claude Code or any MCP client: one endpoint, your personal access token, typed tools for knowledge, journal and blog, and generic read and write tools for the rest.",
+      "Use the whole API from Claude, Claude Code or any MCP client: one endpoint, sign in with Google as a custom connector or use your personal access token, typed tools for knowledge, journal and blog, and generic read and write tools for the rest.",
     body: mcp,
-    lastModified: "2026-11-17T12:00:00-06:00",
-    bodyFingerprint: "6f3e7f7f",
+    lastModified: "2026-12-17T18:30:00-06:00",
+    bodyFingerprint: "cddb263c",
   },
   {
     slug: "journal-api",

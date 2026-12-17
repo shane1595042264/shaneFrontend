@@ -1,8 +1,16 @@
 const body = `# MCP Server
 
-The whole API as Model Context Protocol tools, so Claude Code, Claude Desktop or any other MCP client can read and write this site directly. One endpoint, \`https://shanejli.com/api/mcp\`, authenticated with the same personal access token as the HTTP API.
+The whole API as Model Context Protocol tools, so Claude Code, Claude Desktop or any other MCP client can read and write this site directly. One endpoint, \`https://shanejli.com/api/mcp\`, authenticated with the same personal access token as the HTTP API. A client can get that token by signing in with Google (OAuth), or you can paste one in.
 
-## Connect Claude Code
+## Connect Claude (custom connector)
+
+1. In Claude, open Settings → Connectors → Add custom connector.
+2. Name it anything and set the URL to \`https://shanejli.com/api/mcp\`. Leave the OAuth client ID and secret empty.
+3. Click Connect. Claude opens shanejli.com: sign in with Google, check what it asks for, and click Allow.
+
+Behind that: the 401 from \`/api/mcp\` points Claude at \`/.well-known/oauth-protected-resource\`, which names this site as the OAuth server; Claude registers itself at \`/api/oauth/register\`, sends you to \`/oauth/authorize\`, and trades the one-time code (PKCE S256) at \`/api/oauth/token\` for a personal access token with every scope. That token is listed as \`Claude (connector)\` at \`https://shanejli.com/settings/tokens\`; revoking it disconnects Claude. Any MCP client that supports the MCP authorization spec connects the same way, Claude Code included: \`claude mcp add --transport http shanejli https://shanejli.com/api/mcp\` with no header, then \`/mcp\` to sign in.
+
+## Connect Claude Code with a pasted token
 
 1. Mint a token at \`https://shanejli.com/settings/tokens\` with the scopes the agent should have. The dialog that shows the new token also shows this command with the token filled in.
 2. Run it once:
@@ -51,7 +59,7 @@ Every tool carries MCP annotations: the read tools are \`readOnlyHint: true\`, \
 - Notifications are acknowledged with 202 and no body.
 - Supported protocol versions: \`2025-11-25\`, \`2025-06-18\`, \`2025-03-26\` and \`2024-11-05\`. \`initialize\` echoes the one the client asks for, else answers \`2025-06-18\`.
 - Capabilities: tools only. There are no resources, prompts or sampling.
-- A missing, invalid or revoked token is a 401 with \`WWW-Authenticate: Bearer\`.
+- A missing, invalid or revoked token is a 401 with \`WWW-Authenticate: Bearer\` and a \`resource_metadata\` parameter pointing at the OAuth discovery document.
 - A browser \`Origin\` from another site is 403; native clients send none.
 - Batches of up to 20 messages are answered for older clients.
 `;

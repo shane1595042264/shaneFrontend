@@ -8,7 +8,7 @@ import { useEscapeKey } from "@/lib/use-escape-key";
 import { useFocusTrap } from "@/lib/use-focus-trap";
 import { useScrollLock } from "@/lib/use-scroll-lock";
 
-const SCOPE_OPTIONS = [
+export const SCOPE_OPTIONS = [
   { value: "entries:write", description: "Write journal entries, blog posts, courses, scoreboard, tea, skincare and spin wheels" },
   { value: "suggestions:write", description: "Submit edit suggestions" },
   { value: "comments:write", description: "Post comments" },

@@ -161,6 +161,17 @@ const nextConfig: NextConfig = {
   async rewrites() {
     return [
       { source: "/api/:path*", destination: `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080"}/api/:path*` },
+      // MCP connector sign-in: the OAuth discovery documents live on the
+      // backend (modules/oauth) but clients look for them at the root of the
+      // site that hosts /api/mcp. The authorize page itself is app/oauth.
+      {
+        source: "/.well-known/oauth-protected-resource/:path*",
+        destination: `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080"}/.well-known/oauth-protected-resource/:path*`,
+      },
+      {
+        source: "/.well-known/oauth-authorization-server/:path*",
+        destination: `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080"}/.well-known/oauth-authorization-server/:path*`,
+      },
       // SHAN-477: hosted courses are proxied through shanejli.com so corporate
       // DNS filters never see the Railway hostname. See lib/course-launch-url.ts
       // for why. The trailing slash on the first destination is load-bearing:
