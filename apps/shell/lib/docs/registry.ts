@@ -219,8 +219,8 @@ export const DOC_PAGES: DocPage[] = [
     description:
       "Every element on the periodic table with its route, backend mount, and auth model.",
     body: elementsDirectory,
-    lastModified: "2026-12-13T08:25:00-06:00",
-    bodyFingerprint: "6040f29c",
+    lastModified: "2026-12-17T18:45:00-06:00",
+    bodyFingerprint: "ca3759ef",
   },
 ];
 

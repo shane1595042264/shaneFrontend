@@ -57,6 +57,11 @@ const API_FACTS: Record<string, ApiFacts> = {
     auth: "fully public reads; acting needs the art desk running on your own computer",
     what: "Mayorly's pixel-art library from the mayorly-assets repo, live; Start opens the desk on this computer via the mayorly-art:// launcher",
   },
+  mayorly: {
+    mount: "/mayorly/download/:file, a redirect to that file in mayorly-app's latest GitHub release",
+    auth: "fully public",
+    what: "landing page for Mayorly, the desk timer that pays in coins; downloads for Mac, Windows and its Chrome extension",
+  },
   courses: {
     mount: "/api/courses",
     auth: "public reads; scoped writes",
