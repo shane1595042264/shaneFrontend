@@ -78,6 +78,16 @@ interface Props {
 }
 
 const EMPTY_MATCH: MatchValue = { matched: [], mistakes: 0 };
+/** Stands in for a card left behind with no snapshot, so Back can still show it. */
+const EMPTY_SNAPSHOT: LessonCardSnapshot = {
+  status: "idle",
+  choice: [],
+  blank: [],
+  blankResults: null,
+  order: [],
+  match: EMPTY_MATCH,
+  streak: 0,
+};
 const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 const ease = [0.16, 1, 0.3, 1] as const;
@@ -307,10 +317,10 @@ export function LessonPlayer({
     setSelfCheck(false);
   }, [step, pos, queue.length, finish, firstTry, status, choice, blank, blankResults, order, match, streak, recite, verdict]);
 
-  // Looking back. Only cards with a snapshot can be shown, so a run resumed
-  // from before history was kept stops at the card it resumed on.
+  // Looking back. A card with no snapshot (a run resumed from before history
+  // was kept) is still shown, locked and unanswered, so Back never dead-ends.
   const shown = view ?? pos;
-  const canBack = !finished && shown > 0 && !!history[shown - 1];
+  const canBack = !finished && shown > 0;
   const back = useCallback(() => {
     if (!canBack) return;
     setDir(-1);
@@ -422,10 +432,14 @@ export function LessonPlayer({
         onExit();
         return;
       }
+      // In an empty blank the arrows have no text to move through, so they
+      // move between cards there too.
+      const emptyField =
+        (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) && e.target.value === "";
       if (
         (key === "ArrowLeft" || key === "ArrowRight") &&
         !finished &&
-        !isTyping(e.target) &&
+        (!isTyping(e.target) || emptyField) &&
         !(e.altKey || e.metaKey || e.ctrlKey || e.shiftKey)
       ) {
         e.preventDefault();
@@ -467,7 +481,8 @@ export function LessonPlayer({
   const progress = Math.min(1, resolved / steps.length);
 
   // The card on screen: the live one, or a snapshot when looking back.
-  const snap = view !== null ? (history[view] ?? null) : null;
+  const snap = view !== null ? (history[view] ?? EMPTY_SNAPSHOT) : null;
+  const unsaved = view !== null && !history[view];
   const cIdx = queue[shown];
   const cStep = steps[cIdx];
   // Which try this card is: 1 plus the times the step already came up earlier
@@ -676,7 +691,7 @@ export function LessonPlayer({
                     verdict={c.verdict ?? null}
                   />
                 )}
-                {snap && c.status === "idle" && <ReviewHint />}
+                {snap && c.status === "idle" && <ReviewHint unsaved={unsaved && cStep?.type !== "teach"} />}
                 {!snap && selfCheck && step?.type === "recite" && (
                   <div className="text-sm text-gray-200">
                     <p className="text-lg font-semibold text-white">Did you have it?</p>
@@ -772,11 +787,14 @@ export function LessonPlayer({
   );
 }
 
-/** Footer line on a card that has no feedback to show again (a teach card). */
-function ReviewHint() {
+/**
+ * Footer line on a card that has no feedback to show again: a teach card, or
+ * an exercise answered before this run started keeping answers.
+ */
+function ReviewHint({ unsaved = false }: { unsaved?: boolean }) {
   return (
     <p className="text-sm leading-7 text-gray-400">
-      You read this one already.
+      {unsaved ? "Your answer to this one wasn't saved." : "You read this one already."}
       <span className="hidden [@media(pointer:fine)]:inline">
         {" "}
         <Kbd>&larr;</Kbd> <Kbd>&rarr;</Kbd> move between cards
