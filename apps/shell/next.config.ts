@@ -164,6 +164,17 @@ const nextConfig: NextConfig = {
       // MCP connector sign-in: the OAuth discovery documents live on the
       // backend (modules/oauth) but clients look for them at the root of the
       // site that hosts /api/mcp. The authorize page itself is app/oauth.
+      // The bare paths get their own rules: on Vercel a zero-segment :path*
+      // did not match them, and the authorization-server one is the URL
+      // every client fetches.
+      {
+        source: "/.well-known/oauth-protected-resource",
+        destination: `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080"}/.well-known/oauth-protected-resource`,
+      },
+      {
+        source: "/.well-known/oauth-authorization-server",
+        destination: `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080"}/.well-known/oauth-authorization-server`,
+      },
       {
         source: "/.well-known/oauth-protected-resource/:path*",
         destination: `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080"}/.well-known/oauth-protected-resource/:path*`,
