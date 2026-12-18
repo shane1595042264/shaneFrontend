@@ -356,7 +356,7 @@ export function MayorlyLanding() {
             <div className={styles.chromeCard}>
               <Sprite name="icon.tomato" w={16} h={16} scale={2} alt="" />
               <div>
-                <b>Mayorly 1.11.0</b>
+                <b>Mayorly 1.12.0</b>
                 <span>Tells Mayorly on this computer when you send ChatGPT, Claude or Gemini a prompt.</span>
               </div>
             </div>
