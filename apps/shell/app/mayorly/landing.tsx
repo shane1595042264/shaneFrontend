@@ -223,7 +223,7 @@ function Board() {
 const FAQ: { q: string; a: ReactNode }[] = [
   { q: "What does it cost?", a: <>Nothing. Download it and use it; the code is public on <a href={REPO}>GitHub</a>.</> },
   { q: "Mac or Windows?", a: <>Both, built from one codebase. The Mac build is signed and notarized: open the disk image and drag Mayorly to Applications. On Windows, run the setup. Both update themselves.</> },
-  { q: "What does the extension do?", a: <>It tells Mayorly when you send ChatGPT or Gemini a prompt, so the desk can switch to your other task while it thinks. On a stream you put in a rule, it notices a death or an ad break and switches you away, muting the stream. It never reads a prompt or captures your screen.</> },
+  { q: "What does the extension do?", a: <>It tells Mayorly when you send ChatGPT, Claude or Gemini a prompt, so the desk can switch to your other task while it thinks. On a stream you put in a rule, it notices a death or an ad break and switches you away, muting the stream. It never reads a prompt or watches your screen. Its tomato in the toolbar sends the founder feedback, with a picture of the tab only if you tick it.</> },
   { q: "Do I need an account?", a: <>No. Sign in with Google only to keep your computers and phone in step; without it, everything stays on this computer.</> },
   { q: "Is there a phone app?", a: <>Yes, for iPhone, through <a href={TESTFLIGHT}>TestFlight</a>. It runs the same desk and syncs with your computers.</> },
   { q: "Where does my data go?", a: <>Your save lives beside the app. Signed in, a copy syncs to Mayorly&apos;s server, and AI keys travel sealed. The <a href={PRIVACY}>privacy policy</a> has the details.</> },
@@ -356,13 +356,13 @@ export function MayorlyLanding() {
             <div className={styles.chromeCard}>
               <Sprite name="icon.tomato" w={16} h={16} scale={2} alt="" />
               <div>
-                <b>Mayorly 1.8.0</b>
-                <span>Tells Mayorly on this computer when you send ChatGPT or Gemini a prompt.</span>
+                <b>Mayorly 1.11.0</b>
+                <span>Tells Mayorly on this computer when you send ChatGPT, Claude or Gemini a prompt.</span>
               </div>
             </div>
           </div>
           <p className={styles.run}>
-            <b>From then on, it pairs by itself.</b> The first time it has news, it asks the Mayorly app on this computer for its key. Only an extension can ask; a web page cannot. If you already run Mayorly, it has written the same folder to <code>~/.mayorly/chrome-extension</code>, and you may load that one instead.
+            <b>From then on, it pairs by itself.</b> Each time Chrome starts it, it asks the Mayorly app on this computer for its key. Only an extension can ask; a web page cannot. If you already run Mayorly, it has written the same folder to <code>~/.mayorly/chrome-extension</code>, and you may load that one instead.
           </p>
           <p className={styles.run}>
             <b>To turn it to use,</b> open Settings in Mayorly, then Auto switch: an AI prompt switches your task, and a stream rule watches the stream you name for a death or an ad break.
