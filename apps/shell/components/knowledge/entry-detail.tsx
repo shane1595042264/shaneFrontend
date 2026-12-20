@@ -1,24 +1,33 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import Link from "@/components/transition-link";
+import { PLATFORM_LABEL, PlatformBadge } from "@/components/humor/clip-card";
 import { responsiveTableComponents } from "@/lib/markdown-table";
 import { MarkdownEditor } from "@shane/ui";
 import type { KnowledgeEntry, KnowledgeConnection } from "@/lib/knowledge-api";
 import {
+  DANCE_CATEGORY,
   KnowledgeEntryNotFoundError,
+  canReciteEntry,
   fetchEntry,
   enrichEntryApi,
   deleteConnection,
   createConnection,
+  isDanceCard,
   updateEntry,
 } from "@/lib/knowledge-api";
+import { MAX_CATEGORY_LEN, reciteHref, type ViewFilter } from "@/lib/knowledge-filter";
+import { parseDanceReference, youtubeEmbedSrc, type DanceReference } from "@/lib/dance-reference";
 import { uploadImage } from "@/lib/api/images";
 import { useFocusTrap } from "@/lib/use-focus-trap";
 import { KnowledgeCommentsThread } from "./comments-thread";
 import { NotedMarkdown, ReaderNotesScope } from "@/components/notes/reader-notes-scope";
 import { OrphanNotes } from "@/components/notes/inline-notes";
 import { MemorizationLocations } from "./memorization-locations";
+import { informativeLanguage } from "./entry-card";
+import { FOCUS_RING, FOCUS_RING_OFFSET } from "./focus-ring";
 import { PracticeButton } from "@/components/practice/practice-button";
 import { useScrollLock } from "@/lib/use-scroll-lock";
 import { humanizeActionError } from "@/lib/humanize-error";
@@ -35,6 +44,13 @@ interface EntryDetailProps {
    * dead id (SHAN-501).
    */
   onNotFound?: () => void;
+  /**
+   * The /knowledge view behind the panel. Recite carries it, so its back
+   * links return to the same filtered list with this card open.
+   */
+  view: ViewFilter;
+  /** Every category in use: the edit form's suggestions. */
+  categories: string[];
 }
 
 const CONNECTION_TYPES = [
@@ -52,6 +68,8 @@ export function EntryDetail({
   onClose,
   onEntryUpdated,
   onNotFound,
+  view,
+  categories,
 }: EntryDetailProps) {
   const [entry, setEntry] = useState<KnowledgeEntry | null>(null);
   const [connections, setConnections] = useState<KnowledgeConnection[]>([]);
@@ -67,6 +85,7 @@ export function EntryDetail({
   );
   const [editing, setEditing] = useState(false);
   const [editWord, setEditWord] = useState("");
+  const [editCategory, setEditCategory] = useState("");
   const [editDefinition, setEditDefinition] = useState("");
   const [editExample, setEditExample] = useState("");
   const [saving, setSaving] = useState(false);
@@ -142,6 +161,7 @@ export function EntryDetail({
   function startEdit() {
     if (!entry) return;
     setEditWord(entry.word);
+    setEditCategory(entry.category);
     setEditDefinition(entry.definition ?? "");
     setEditExample(entry.exampleSentence ?? "");
     setError(null);
@@ -160,11 +180,23 @@ export function EntryDetail({
       setError("Title cannot be empty.");
       return;
     }
+    // Stored lowercase, as the API stores it: a phone capitalizes the field,
+    // and "Dance" has to be the dance category.
+    const trimmedCategory = editCategory.trim().toLowerCase();
+    if (!trimmedCategory) {
+      setError("Category cannot be empty.");
+      return;
+    }
     setSaving(true);
     setError(null);
     try {
       const updated = await updateEntry(entryId, {
         word: trimmedWord,
+        // Only a changed category goes out, so an edit that never touched it
+        // can't rewrite how it is stored; another casing is no change. A
+        // clash with another card's word/language/category comes back as a
+        // 409 whose message shows in the alert above.
+        ...(trimmedCategory !== entry.category.trim().toLowerCase() ? { category: trimmedCategory } : {}),
         // An emptied field goes out as null: the API ignores "" (SHAN-693).
         definition: editDefinition.trim() || null,
         exampleSentence: editExample.trim() || null,
@@ -263,7 +295,24 @@ export function EntryDetail({
   const otherEntries = allEntries.filter((e) => e.id !== entryId);
   const labels = (entry.labels as string[] | null) ?? [];
   const hasSource = sourceHasContent(entry.source);
-  const canRecite = canEdit && !!entry.definition?.trim();
+  // A dance card needs no definition: it is danced, not typed (owner request).
+  const canRecite = canEdit && canReciteEntry(entry);
+  // Dancing it is what the owner opens a dance card for, so Dance it takes
+  // the one white button and Practice steps back (owner request). Anyone
+  // else keeps Practice as the primary.
+  const danceIt = canRecite && isDanceCard(entry);
+  // A dance card's definition is a reference link plus notes (owner request).
+  // The link shows the way the recite card shows it, as a player or a link
+  // out, and the notes as the text, so no raw URL is left on the page.
+  const reference = isDanceCard(entry) ? parseDanceReference(entry.word, entry.definition) : null;
+  const definitionText = reference?.url ? reference.notes : entry.definition;
+  // A dance card with nothing saved to watch or read says so, as the grid and
+  // the recite card do, instead of leaving an empty band under the header.
+  const noReference = !!reference && !reference.url && !definitionText?.trim();
+  const language = informativeLanguage(entry);
+  // "dance" is always offered: the edit form is the only way to turn an
+  // existing card into a dance card, and no card may be one yet.
+  const categoryOptions = [...new Set([...categories, DANCE_CATEGORY])];
 
   return (
     <Shell containerRef={containerRef} onClose={onClose} labelledBy="entry-detail-title">
@@ -274,7 +323,7 @@ export function EntryDetail({
           <div className="min-w-0">
             <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-gray-400">
               <span className="capitalize text-gray-300">{entry.category}</span>
-              <span>{entry.language}</span>
+              {language && <span>{language}</span>}
               {entry.partOfSpeech && <span className="italic">{entry.partOfSpeech}</span>}
             </p>
             <h2
@@ -293,7 +342,7 @@ export function EntryDetail({
               onClick={copyLink}
               aria-label="Copy link to this entry"
               title="Copy link to this entry"
-              className="inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-sm text-gray-400 transition-colors hover:bg-white/[0.06] hover:text-white"
+              className={`inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-sm text-gray-400 transition-colors hover:bg-white/[0.06] hover:text-white ${FOCUS_RING}`}
             >
               <svg
                 width="14"
@@ -314,7 +363,7 @@ export function EntryDetail({
             <button
               onClick={onClose}
               aria-label="Close"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-full text-xl leading-none text-gray-400 transition-colors hover:bg-white/[0.06] hover:text-white"
+              className={`inline-flex h-9 w-9 items-center justify-center rounded-full text-xl leading-none text-gray-400 transition-colors hover:bg-white/[0.06] hover:text-white ${FOCUS_RING}`}
             >
               &times;
             </button>
@@ -330,10 +379,22 @@ export function EntryDetail({
 
         {!editing && (
           <div className="mt-5 flex flex-wrap items-center gap-2">
+            {/* Deciding on ownership here never touches the prerendered page
+                (SHAN-492/509): the panel draws this row only once its
+                client-side load has the entry. */}
+            {danceIt && (
+              <Link href={reciteHref(view, { entry: entry.id })} className={primaryButton}>
+                Dance it
+              </Link>
+            )}
             {/* The same button as on the card in the grid: a practice-mode
                 session for this one card, set up on first use. It decides
                 auth on click, so it shows for everyone, as it does there. */}
-            <PracticeButton itemId={entry.id} itemName={entry.word} className={primaryButton} />
+            <PracticeButton
+              itemId={entry.id}
+              itemName={entry.word}
+              className={danceIt ? quietButton : primaryButton}
+            />
             {/* Mirrors backend ownership rule in PUT /api/knowledge/entries/:id
                 (SHAN-222), which POST .../enrich shares since SHAN-570 and
                 recite since SHAN-575: must be signed in AND either the creator
@@ -341,11 +402,8 @@ export function EntryDetail({
                 only ever get a 401/403. */}
             {canEdit && (
               <>
-                {canRecite && (
-                  <Link
-                    href={`/knowledge/recite?entry=${encodeURIComponent(entry.id)}`}
-                    className={quietButton}
-                  >
+                {canRecite && !danceIt && (
+                  <Link href={reciteHref(view, { entry: entry.id })} className={quietButton}>
                     Recite
                   </Link>
                 )}
@@ -385,6 +443,60 @@ export function EntryDetail({
                 className="h-10 w-full rounded-xl border border-white/10 bg-white/[0.03] px-3.5 text-[15px] text-white transition-colors focus:border-white/25 focus:outline-none"
               />
             </div>
+            {/* The only way to change an existing card's category, which is
+                what makes a card a dance card (owner request): the note
+                classifier only ever says vocabulary, coding or general. */}
+            <div className="space-y-2">
+              <label htmlFor="knowledge-edit-category" className="block text-sm text-gray-400">
+                Category
+              </label>
+              {/* Chrome's suggestion button is a white triangle that shows on
+                  hover and focus and matches no other control here. It stays
+                  in place, invisible, and still opens the list (Safari's
+                  button likewise); the chevron drawn over it, a select's
+                  size and weight, lets the click through. */}
+              <div className="relative">
+                <input
+                  id="knowledge-edit-category"
+                  type="text"
+                  list="knowledge-edit-categories"
+                  maxLength={MAX_CATEGORY_LEN}
+                  autoComplete="off"
+                  autoCapitalize="none"
+                  autoCorrect="off"
+                  spellCheck={false}
+                  aria-describedby="knowledge-edit-category-help"
+                  value={editCategory}
+                  onChange={(e) => setEditCategory(e.target.value)}
+                  className="peer h-10 w-full rounded-xl border border-white/10 bg-white/[0.03] px-3.5 text-[15px] text-white transition-colors focus:border-white/25 focus:outline-none [&::-webkit-calendar-picker-indicator]:opacity-0 [&::-webkit-list-button]:opacity-0"
+                />
+                {/* right-5 centers it on Chrome's button, which ends at the
+                    input's 14px padding and is 20px wide. */}
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 10 6"
+                  className="pointer-events-none absolute right-5 top-1/2 h-1.5 w-2.5 -translate-y-1/2 text-gray-400 transition-colors peer-hover:text-gray-300 peer-focus:text-gray-200"
+                >
+                  <path
+                    d="M1 1l4 4 4-4"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </div>
+              <datalist id="knowledge-edit-categories">
+                {categoryOptions.map((c) => (
+                  <option key={c} value={c} />
+                ))}
+              </datalist>
+              {/* Pretty wrapping, so a phone doesn't leave one word alone on the last line. */}
+              <p id="knowledge-edit-category-help" className="text-pretty text-[13px] text-gray-400">
+                Dance cards are danced in Recite instead of typed.
+              </p>
+            </div>
             <div className="space-y-2">
               <label className="block text-sm text-gray-400">Definition</label>
               <MarkdownEditor
@@ -422,12 +534,24 @@ export function EntryDetail({
                 note them or have them explained, privately. */}
             <ReaderNotesScope surface="knowledge" resourceId={entry.id} title={entry.word}>
               <div className="space-y-6">
-                {entry.definition && (
+                {reference?.url && (
+                  <DanceReferenceLink key={entry.id} word={entry.word} reference={reference} />
+                )}
+                {noReference && (
+                  <p className="text-sm text-gray-400">
+                    No reference yet.{canEdit && " Edit to add a link."}
+                  </p>
+                )}
+                {/* A dance card's notes keep their line breaks ("How to: ...",
+                    "Why it wins: ..."), as on the recite card. */}
+                {definitionText && (
                   <NotedMarkdown
                     target="definition"
-                    content={entry.definition}
+                    content={definitionText}
                     components={responsiveTableComponents}
-                    className="prose prose-invert max-w-none text-[16px] leading-7 text-gray-200 prose-p:my-2 first:prose-p:mt-0"
+                    className={`prose prose-invert max-w-none text-[16px] leading-7 text-gray-200 prose-p:my-2 first:prose-p:mt-0 ${
+                      reference?.url ? "whitespace-pre-line" : ""
+                    }`}
                   />
                 )}
 
@@ -502,7 +626,7 @@ export function EntryDetail({
             </h3>
             <button
               onClick={() => setShowConnectForm(!showConnectForm)}
-              className="inline-flex h-8 items-center rounded-full px-3 text-sm text-gray-300 transition-colors hover:bg-white/[0.06] hover:text-white"
+              className={`inline-flex h-8 items-center rounded-full px-3 text-sm text-gray-300 transition-colors hover:bg-white/[0.06] hover:text-white ${FOCUS_RING}`}
             >
               {showConnectForm ? "Cancel" : "+ Connect"}
             </button>
@@ -540,7 +664,7 @@ export function EntryDetail({
               <button
                 onClick={handleAddConnection}
                 disabled={!connectTarget}
-                className="inline-flex h-9 items-center rounded-full bg-white px-4 text-sm font-medium text-black transition-[background-color,transform] hover:bg-gray-200 active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-white/10 disabled:text-gray-400"
+                className={`inline-flex h-9 items-center rounded-full bg-white px-4 text-sm font-medium text-black transition-[background-color,transform] hover:bg-gray-200 active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-white/10 disabled:text-gray-400 ${FOCUS_RING} ${FOCUS_RING_OFFSET}`}
               >
                 Add
               </button>
@@ -577,7 +701,7 @@ export function EntryDetail({
                     <button
                       onClick={() => handleDeleteConnection(conn.id)}
                       aria-label="Delete connection"
-                      className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-gray-400 transition-colors hover:bg-red-500/15 hover:text-red-300"
+                      className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-gray-400 transition-colors hover:bg-red-500/15 hover:text-red-300 ${FOCUS_RING}`}
                     >
                       &times;
                     </button>
@@ -594,10 +718,149 @@ export function EntryDetail({
   );
 }
 
-const buttonBase =
-  "inline-flex h-10 items-center justify-center rounded-full px-4 text-sm transition-[background-color,color,transform] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50";
-const primaryButton = `${buttonBase} bg-white px-5 font-medium text-black hover:bg-gray-200`;
+// FOCUS_RING is the site's keyboard focus ring. It is inset on a control with
+// its own ring-1 ring-inset border, and offset on the white button so it shows.
+const buttonBase = `inline-flex h-10 items-center justify-center rounded-full px-4 text-sm transition-[background-color,color,transform] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 ${FOCUS_RING}`;
+const primaryButton = `${buttonBase} bg-white px-5 font-medium text-black hover:bg-gray-200 ${FOCUS_RING_OFFSET}`;
 const quietButton = `${buttonBase} text-gray-300 ring-1 ring-inset ring-white/10 hover:bg-white/[0.06] hover:text-white`;
+/** The recite card's reference control, so a reference looks the same in both places. */
+const referencePill = `inline-flex h-9 items-center gap-2 rounded-full px-3 text-[13px] text-gray-300 ring-1 ring-inset ring-white/10 transition-[background-color,color,transform] hover:bg-white/[0.06] hover:text-white active:scale-[0.98] ${FOCUS_RING}`;
+/**
+ * A Short's width, set by its 9:16 height: the recite card's min(60vh, 560px),
+ * capped where the panel is too short to show all of it with room to spare.
+ * 88vh is the panel's own cap (Shell). From 640px the rem is the owner's
+ * header (about 11rem), the toggle row above the player and the frame's
+ * padding, so the whole frame shows under the toggle without scrolling.
+ * Below 640px the header alone is about 17.5rem (the title and the buttons
+ * wrap), so the toggle is let go: opening scrolls it away and brings the
+ * whole frame into view. 12rem is the floor for a phone held sideways, where
+ * a frame that small still beats one that can't be watched; it scrolls.
+ */
+const SHORT_WIDTH =
+  "w-[calc(max(12rem,min(60vh,560px,88vh_-_20.75rem))*0.5625)] sm:w-[calc(max(12rem,min(60vh,560px,88vh_-_18rem))*0.5625)]";
+const EASE_OUT_EXPO = [0.16, 1, 0.3, 1] as const;
+/** The player opens downward from the toggle; with reduced motion it just appears. */
+const heightReveal = { closed: { height: 0, opacity: 0 }, open: { height: "auto", opacity: 1 } };
+const fadeReveal = { closed: { opacity: 0 }, open: { opacity: 1 } };
+
+/**
+ * A dance card's reference link, as the recite card shows it (owner request).
+ * A YouTube video plays here, behind a toggle: the player mounts only while
+ * open, so it loads nothing until asked and closing it stops the video. A
+ * link that can't play here (an Instagram reel) opens in a new tab.
+ */
+function DanceReferenceLink({ word, reference }: { word: string; reference: DanceReference }) {
+  const [open, setOpen] = useState(false);
+  const reduce = useReducedMotion() ?? false;
+  const playerId = useId();
+  const playerRef = useRef<HTMLDivElement>(null);
+  const { url, platform, youtube: video } = reference;
+  if (!url) return null;
+
+  if (!video) {
+    // The badge already names the platform, so the words don't repeat it
+    // ("INSTAGRAM Watch", as on the recite card); a screen reader, which
+    // skips the badge, still hears "Watch on Instagram".
+    const known = !!platform && platform !== "other";
+    return (
+      <div>
+        <a href={url} target="_blank" rel="noopener noreferrer" className={referencePill}>
+          {known ? (
+            <>
+              <span aria-hidden="true" className="inline-flex">
+                <PlatformBadge platform={platform} />
+              </span>
+              Watch<span className="sr-only"> on {PLATFORM_LABEL[platform]}</span>
+            </>
+          ) : (
+            "Open link"
+          )}
+          <span aria-hidden="true">&#8599;</span>
+          <span className="sr-only"> (opens in a new tab)</span>
+        </a>
+      </div>
+    );
+  }
+
+  return (
+    <div>
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls={playerId}
+          onClick={() => setOpen((o) => !o)}
+          className={referencePill}
+        >
+          <span aria-hidden="true" className="inline-flex">
+            <PlatformBadge platform="youtube" />
+          </span>
+          {open ? "Hide" : "Show"} reference
+          <span className="sr-only">, {PLATFORM_LABEL.youtube}</span>
+        </button>
+        {open && (
+          // "Open" alone below sm, as on the recite card: the badge already says YouTube.
+          <a
+            href={url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={`-mr-2 ml-auto shrink-0 rounded-full px-2 py-2 text-[13px] text-gray-400 transition-colors hover:text-white ${FOCUS_RING}`}
+          >
+            Open<span className="sr-only sm:not-sr-only"> on YouTube</span>
+            <span aria-hidden="true"> &#8599;</span>
+            <span className="sr-only"> (opens in a new tab)</span>
+          </a>
+        )}
+      </div>
+      <div id={playerId}>
+        <AnimatePresence initial={false}>
+          {open && (
+            <motion.div
+              key="player"
+              variants={reduce ? fadeReveal : heightReveal}
+              initial="closed"
+              animate="open"
+              exit="closed"
+              transition={reduce ? { duration: 0 } : { duration: 0.4, ease: EASE_OUT_EXPO }}
+              // Under a long title on a short phone the opened player can end
+              // below the panel's fold; bring all of it into view once.
+              onAnimationComplete={(done) => {
+                if (done === "open") {
+                  playerRef.current?.scrollIntoView({ block: "nearest", behavior: reduce ? "auto" : "smooth" });
+                }
+              }}
+              ref={playerRef}
+              // Room below the frame when opening scrolls it into view.
+              className="scroll-mb-4 overflow-hidden"
+            >
+              {/* A Short is 9:16 and bounded by height, and its frame hugs it
+                  rather than spanning the panel with empty sides; a watch
+                  link fills the width at 16:9. */}
+              <div className="pt-3">
+                <div
+                  className={`overflow-hidden rounded-2xl bg-white/[0.02] ring-1 ring-inset ring-white/[0.06] ${
+                    video.vertical ? "mx-auto w-fit max-w-full p-3" : "sm:p-3"
+                  }`}
+                >
+                  <div className={video.vertical ? `aspect-[9/16] max-w-full ${SHORT_WIDTH}` : "aspect-video w-full"}>
+                    <iframe
+                      src={youtubeEmbedSrc(video)}
+                      title={`Reference video for ${word}`}
+                      allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+                      allowFullScreen
+                      referrerPolicy="strict-origin-when-cross-origin"
+                      className={`h-full w-full ${video.vertical ? "rounded-xl" : "sm:rounded-xl"}`}
+                    />
+                  </div>
+                </div>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+    </div>
+  );
+}
 
 /** Brackets, semicolons, pipes or arrows: an example that is code reads better in mono. */
 function looksLikeCode(text: string): boolean {

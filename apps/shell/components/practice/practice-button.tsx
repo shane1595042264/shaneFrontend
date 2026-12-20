@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useTransitionRouter as useRouter } from "@/lib/view-transition";
 import { useAuth } from "@/lib/auth-context";
 import { getPrescription, createSessionFromItemIds } from "@/lib/api/practice";
+import { FOCUS_RING } from "@/components/knowledge/focus-ring";
 import { PrescriptionModal } from "./prescription-modal";
 
 interface Props {
@@ -71,9 +72,11 @@ export function PracticeButton({ itemId, itemName, className }: Props) {
         type="button"
         onClick={handleClick}
         disabled={busy}
+        // The knowledge grid's pill. It sits beside Dance it, so it takes the
+        // same keyboard focus ring, inset in its own ring-1 edge.
         className={
           className ??
-          "inline-flex h-7 items-center rounded-full px-3 text-xs text-gray-300 ring-1 ring-inset ring-white/10 transition-colors hover:bg-white/[0.06] hover:text-white disabled:opacity-50"
+          `inline-flex h-7 items-center rounded-full px-3 text-xs text-gray-300 ring-1 ring-inset ring-white/10 transition-colors hover:bg-white/[0.06] hover:text-white disabled:opacity-50 ${FOCUS_RING}`
         }
       >
         {busy ? "Opening..." : "Practice"}

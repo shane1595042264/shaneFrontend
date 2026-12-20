@@ -8,6 +8,7 @@ import {
 } from "@/lib/knowledge-api";
 import { listLocations, upsertLocation, type Location } from "@/lib/api/practice";
 import { humanizeActionError } from "@/lib/humanize-error";
+import { FOCUS_RING } from "./focus-ring";
 
 interface Props {
   entry: KnowledgeEntry;
@@ -117,25 +118,30 @@ export function MemorizationLocations({ entry, canEdit, onUpdated }: Props) {
       </div>
 
       {current.length > 0 ? (
+        // A long place stays on one line, cut short with its full name on
+        // hover, as recite shows it; wrapped, it would spill out of its chip.
+        // Only the name gives way: the × keeps its size and its focus ring.
         <ul className="mt-4 flex flex-wrap gap-1.5">
           {current.map((name) => (
             <li
               key={name}
-              className="inline-flex h-8 items-center gap-1.5 rounded-full bg-teal-400/[0.08] pl-3 pr-1.5 text-sm text-teal-100 ring-1 ring-inset ring-teal-300/20"
+              className="inline-flex h-8 min-w-0 max-w-full items-center gap-1.5 rounded-full bg-teal-400/[0.08] pl-3 pr-1.5 text-sm text-teal-100 ring-1 ring-inset ring-teal-300/20"
             >
-              {name}
+              <span title={name} className="truncate">
+                {name}
+              </span>
               {canEdit ? (
                 <button
                   type="button"
                   onClick={() => remove(name)}
                   disabled={saving}
                   aria-label={`Remove ${name}`}
-                  className="inline-flex h-5 w-5 items-center justify-center rounded-full text-teal-200/70 transition-colors hover:bg-red-500/15 hover:text-red-300 disabled:opacity-50"
+                  className={`inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-teal-200/70 transition-colors hover:bg-red-500/15 hover:text-red-300 disabled:opacity-50 ${FOCUS_RING}`}
                 >
                   &times;
                 </button>
               ) : (
-                <span className="w-1.5" aria-hidden="true" />
+                <span className="w-1.5 shrink-0" aria-hidden="true" />
               )}
             </li>
           ))}
@@ -158,12 +164,16 @@ export function MemorizationLocations({ entry, canEdit, onUpdated }: Props) {
                   type="button"
                   disabled={saving}
                   onClick={() => add(s.name, false)}
-                  className="inline-flex h-8 items-center rounded-full px-3 text-sm text-gray-300 ring-1 ring-inset ring-white/10 transition-[background-color,color,transform] hover:bg-white/[0.06] hover:text-white active:scale-[0.98] disabled:opacity-50"
+                  className={`inline-flex h-8 min-w-0 max-w-full items-center rounded-full px-3 text-sm text-gray-300 ring-1 ring-inset ring-white/10 transition-[background-color,color,transform] hover:bg-white/[0.06] hover:text-white active:scale-[0.98] disabled:opacity-50 ${FOCUS_RING}`}
                 >
-                  <span aria-hidden="true" className="mr-1 text-gray-400">
+                  <span aria-hidden="true" className="mr-1 shrink-0 text-gray-400">
                     +
                   </span>
-                  {s.name}
+                  {/* Cut short like the places above, so a long name keeps
+                      the pill one line tall. */}
+                  <span title={s.name} className="truncate">
+                    {s.name}
+                  </span>
                 </button>
               ))}
             </div>
@@ -191,7 +201,7 @@ export function MemorizationLocations({ entry, canEdit, onUpdated }: Props) {
               type="button"
               onClick={() => add(input, true)}
               disabled={saving || !input.trim()}
-              className="inline-flex h-9 shrink-0 items-center rounded-full px-4 text-sm text-gray-300 ring-1 ring-inset ring-white/10 transition-[background-color,color,transform] hover:bg-white/[0.06] hover:text-white active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
+              className={`inline-flex h-9 shrink-0 items-center rounded-full px-4 text-sm text-gray-300 ring-1 ring-inset ring-white/10 transition-[background-color,color,transform] hover:bg-white/[0.06] hover:text-white active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 ${FOCUS_RING}`}
             >
               Mark
             </button>

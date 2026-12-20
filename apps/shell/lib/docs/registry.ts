@@ -165,8 +165,8 @@ export const DOC_PAGES: DocPage[] = [
     description:
       "Free-text note ingest with AI classification, plus knowledge entries, vocabulary, and comments.",
     body: knowledgeApi,
-    lastModified: "2026-12-09T03:10:00-06:00",
-    bodyFingerprint: "a9adbe72",
+    lastModified: "2026-12-19T18:03:00-06:00",
+    bodyFingerprint: "058d3ee0",
   },
   {
     slug: "ai-api",

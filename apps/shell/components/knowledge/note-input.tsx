@@ -64,6 +64,9 @@ export function NoteInput({
     const sentWord = word;
     const sentDefinition = definition;
     if (!sentWord.trim() || loading || submittingRef.current) return;
+    // Lowercase, as the API stores it: a phone capitalizes the field, and
+    // "Dance" has to be the dance category.
+    const sentCategory = category.trim().toLowerCase();
     submittingRef.current = true;
     try {
       const saved = await onQuickAdd({
@@ -72,12 +75,14 @@ export function NoteInput({
         // Default to "general" so a blank category never lands in "vocabulary"
         // (the only category the backend would AI-enrich — though autoEnrich:false
         // already blocks that, this keeps quick-adds out of the vocab bucket).
-        category: category.trim() || "general",
+        category: sentCategory || "general",
         language: language.trim() || "n/a",
       });
       if (saved) {
         setWord((cur) => (cur === sentWord ? "" : cur));
         setDefinition((cur) => (cur === sentDefinition ? "" : cur));
+        // The kept category shows as it was saved.
+        if (sentCategory) setCategory((cur) => (cur.trim().toLowerCase() === sentCategory ? sentCategory : cur));
       }
       // Keep category + language: quick-adds tend to come in batches of the same kind.
     } finally {
@@ -187,15 +192,37 @@ export function NoteInput({
             onSubmit={submitManual}
           />
           <div className="flex flex-wrap items-center gap-2">
-            <input
-              type="text"
-              value={category}
-              onChange={(e) => setCategory(e.target.value)}
-              list="quick-add-categories"
-              aria-label="Category"
-              placeholder="Category (pick or type, e.g. dance)"
-              className="flex-1 min-w-[160px] px-3 py-2 bg-white/5 border border-white/10 rounded text-sm text-white placeholder-gray-500 focus:outline-none focus:border-blue-500/50"
-            />
+            {/* Chrome's white suggestion triangle is hidden but still opens
+                the list; the chevron over it matches the edit form's. */}
+            <div className="relative flex-1 min-w-[160px]">
+              <input
+                type="text"
+                value={category}
+                onChange={(e) => setCategory(e.target.value)}
+                list="quick-add-categories"
+                autoCapitalize="none"
+                autoCorrect="off"
+                spellCheck={false}
+                aria-label="Category"
+                placeholder="Category (pick or type, e.g. dance)"
+                className="peer w-full px-3 py-2 bg-white/5 border border-white/10 rounded text-sm text-white placeholder-gray-500 focus:outline-none focus:border-blue-500/50 [&::-webkit-calendar-picker-indicator]:opacity-0 [&::-webkit-list-button]:opacity-0"
+              />
+              {/* Centered on Chrome's button: 19px wide, ending at the 12px padding. */}
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 10 6"
+                className="pointer-events-none absolute right-[17px] top-1/2 h-1.5 w-2.5 -translate-y-1/2 text-gray-400 transition-colors peer-hover:text-gray-300 peer-focus:text-gray-200"
+              >
+                <path
+                  d="M1 1l4 4 4-4"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </div>
             <datalist id="quick-add-categories">
               {categories.map((cat) => (
                 <option key={cat} value={cat} />

@@ -56,6 +56,41 @@ async function fetchInitialEntries(): Promise<KnowledgeEntry[] | null> {
   }
 }
 
+// The filter row's options, from the same public endpoints the browser's
+// loadMeta reads, so the category pills and the place pair are in the static
+// document. Without them the row was a lone "All" and a search box until the
+// browser fetched them, then grew (to four lines on a phone) and pushed the
+// cards down. Same cache window and the same fail-soft rule as the entries: a
+// failure leaves the row to fill in after mount, as it used to.
+async function fetchOptions(
+  path: "categories" | "locations",
+): Promise<string[] | null> {
+  try {
+    const res = await fetch(`${API_URL}/api/knowledge/${path}`, {
+      next: { revalidate },
+    });
+    if (!res.ok) return null;
+    const data = (await res.json()) as Record<string, unknown>;
+    const list = data[path];
+    return Array.isArray(list) && list.every((v) => typeof v === "string")
+      ? list
+      : null;
+  } catch {
+    return null;
+  }
+}
+
 export default async function KnowledgePage() {
-  return <KnowledgeBrowser initialEntries={await fetchInitialEntries()} />;
+  const [entries, categories, locations] = await Promise.all([
+    fetchInitialEntries(),
+    fetchOptions("categories"),
+    fetchOptions("locations"),
+  ]);
+  return (
+    <KnowledgeBrowser
+      initialEntries={entries}
+      initialCategories={categories}
+      initialLocations={locations}
+    />
+  );
 }
