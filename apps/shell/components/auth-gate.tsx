@@ -1,5 +1,6 @@
 "use client";
 
+import { useLayoutEffect } from "react";
 import Link from "@/components/transition-link";
 import { useAuth } from "@/lib/auth-context";
 import { LoginButton } from "@/components/login-button";
@@ -22,6 +23,15 @@ export function AuthGate({
   message?: React.ReactNode;
 }) {
   const { user, loading } = useAuth();
+  const prompting = !loading && !user;
+
+  // Opened from a scrolled page (a Dance it pill far down the Knowledge
+  // grid), the prompt kept that page's scroll: it is shorter than the screen
+  // plus the site header, so it sat partway down with the header hidden.
+  // Start it at the top, before it paints. A direct load is already there.
+  useLayoutEffect(() => {
+    if (prompting) window.scrollTo({ top: 0, behavior: "instant" });
+  }, [prompting]);
 
   if (loading) {
     return (

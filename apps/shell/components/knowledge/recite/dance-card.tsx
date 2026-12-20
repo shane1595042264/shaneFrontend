@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   AnimatePresence,
   PresenceContext,
@@ -27,6 +27,42 @@ import {
   type KnowledgeEntry,
 } from "@/lib/knowledge-api";
 import { DeleteConfirm, EASE_OUT_EXPO, GONE_MS, faceClass, primary, quiet, type OutcomeKind } from "./ui";
+
+/** A hyphen or a dash, after which a line may break. */
+const DASH = /[-\u2010\u2013\u2014]/;
+
+/**
+ * The title, with each hyphenated word in a span for holdHyphenatedWords.
+ * Split at ordinary spaces only, so a no-break space still joins its words.
+ */
+function titleWords(title: string): ReactNode {
+  if (!DASH.test(title)) return title;
+  return title.split(/([ \t\n]+)/).map((part, i) =>
+    DASH.test(part) ? (
+      <span key={i} data-hyphenated="">
+        {part}
+      </span>
+    ) : (
+      part
+    )
+  );
+}
+
+/**
+ * Balanced wrapping would break a move's name at its hyphen ("Which-A-" /
+ * "Way (locking)"). Each hyphenated word that fits on a line is kept on one
+ * (nowrap); a word wider than the line wraps at its hyphens as before, and
+ * the words around it still share its lines. Measured in layout pixels, so a
+ * card's entrance transform doesn't skew it.
+ */
+function holdHyphenatedWords(title: HTMLElement) {
+  const words = Array.from(title.querySelectorAll<HTMLElement>("[data-hyphenated]"));
+  if (words.length === 0) return;
+  for (const word of words) word.style.whiteSpace = "nowrap";
+  const room = title.clientWidth;
+  const wide = words.filter((word) => word.offsetWidth > room);
+  for (const word of wide) word.style.whiteSpace = "";
+}
 
 /** How long a mark waits, with Undo showing, before the card moves on by itself. */
 const COUNTDOWN_MS = 2000;
@@ -692,6 +728,34 @@ export function DanceCard({
         : "text-[34px] md:text-[52px]";
   const shortVideo = !!video?.vertical;
 
+  // Hold the title's hyphenated words before the card paints, and again when
+  // the title's width changes (a turned phone, a breakpoint, a scrollbar) or a
+  // late web font lands. The resize work waits a frame: changing the title's
+  // height inside the observer's own callback would loop it.
+  useLayoutEffect(() => {
+    const title = titleRef.current;
+    if (!title) return;
+    holdHyphenatedWords(title);
+    let live = true;
+    let width = title.clientWidth;
+    let frame = 0;
+    const observer = new ResizeObserver(() => {
+      if (title.clientWidth === width) return;
+      width = title.clientWidth;
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => holdHyphenatedWords(title));
+    });
+    observer.observe(title);
+    void document.fonts?.ready.then(() => {
+      if (live) holdHyphenatedWords(title);
+    });
+    return () => {
+      live = false;
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+    };
+  }, [card.word, titleSize]);
+
   return (
     // The session's AnimatePresence starts with initial={false}, and framer
     // hands that down to every motion component in the first card, which
@@ -760,7 +824,7 @@ export function DanceCard({
               id={titleId}
               className={`mt-6 text-balance break-words font-semibold leading-[1.05] tracking-[-0.03em] text-white ${titleSize}`}
             >
-              {card.word}
+              {titleWords(card.word)}
             </h3>
           </div>
 
@@ -810,7 +874,9 @@ export function DanceCard({
                       <iframe
                         src={youtubeEmbedSrc(video)}
                         title={`Reference video for ${card.word}`}
-                        allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+                        // Fullscreen comes from allowFullScreen, as in YouTube's
+                        // own embed code; naming it in allow too makes Chrome warn.
+                        allow="autoplay; encrypted-media; picture-in-picture"
                         allowFullScreen
                         referrerPolicy="strict-origin-when-cross-origin"
                         className={`h-full w-full ${shortVideo ? "rounded-xl" : "sm:rounded-xl"}`}

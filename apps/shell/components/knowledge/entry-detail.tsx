@@ -743,6 +743,15 @@ const EASE_OUT_EXPO = [0.16, 1, 0.3, 1] as const;
 const heightReveal = { closed: { height: 0, opacity: 0 }, open: { height: "auto", opacity: 1 } };
 const fadeReveal = { closed: { opacity: 0 }, open: { opacity: 1 } };
 
+/** The nearest scrolling box around `el`: the panel's body, below its fixed header. */
+function scrollBody(el: HTMLElement): HTMLElement | null {
+  for (let box = el.parentElement; box; box = box.parentElement) {
+    const overflow = getComputedStyle(box).overflowY;
+    if (overflow === "auto" || overflow === "scroll") return box;
+  }
+  return null;
+}
+
 /**
  * A dance card's reference link, as the recite card shows it (owner request).
  * A YouTube video plays here, behind a toggle: the player mounts only while
@@ -753,7 +762,12 @@ function DanceReferenceLink({ word, reference }: { word: string; reference: Danc
   const [open, setOpen] = useState(false);
   const reduce = useReducedMotion() ?? false;
   const playerId = useId();
+  const blockRef = useRef<HTMLDivElement>(null);
+  const toggleRef = useRef<HTMLButtonElement>(null);
   const playerRef = useRef<HTMLDivElement>(null);
+  // Set in the click itself: a Hide pressed while the player is still opening
+  // ends that opening too, and its completion must not scroll the panel.
+  const openRef = useRef(false);
   const { url, platform, youtube: video } = reference;
   if (!url) return null;
 
@@ -783,13 +797,19 @@ function DanceReferenceLink({ word, reference }: { word: string; reference: Danc
   }
 
   return (
-    <div>
+    // The toggle row and the player, which opening brings into view (see
+    // below); the margins keep 8px on whichever side ends up at an edge.
+    <div ref={blockRef} className="scroll-mt-2 scroll-mb-2">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <button
+          ref={toggleRef}
           type="button"
           aria-expanded={open}
           aria-controls={playerId}
-          onClick={() => setOpen((o) => !o)}
+          onClick={() => {
+            openRef.current = !open;
+            setOpen(!open);
+          }}
           className={referencePill}
         >
           <span aria-hidden="true" className="inline-flex">
@@ -822,16 +842,35 @@ function DanceReferenceLink({ word, reference }: { word: string; reference: Danc
               animate="open"
               exit="closed"
               transition={reduce ? { duration: 0 } : { duration: 0.4, ease: EASE_OUT_EXPO }}
-              // Under a long title on a short phone the opened player can end
-              // below the panel's fold; bring all of it into view once.
+              // Under a long title the opened player can end below the panel's
+              // fold; bring it into view once. When the toggle row and the
+              // player fit in the panel's body together, show both. When they
+              // don't (a phone, or a laptop with a two-line title), the toggle
+              // is let go: the player's top goes to the body's top, so the
+              // whole frame shows, YouTube's controls included, and the row
+              // sits wholly above. If even the player is too tall, the video
+              // itself is centred, so all of it still shows when it can. A
+              // toggle opened from the keyboard stays in view, with focus on
+              // it: the block's top goes to the body's top instead. Showing
+              // just the player's bottom used to leave the row half under the
+              // panel's header. "instant" with reduced motion, because "auto"
+              // defers to CSS scroll-behavior.
               onAnimationComplete={(done) => {
-                if (done === "open") {
-                  playerRef.current?.scrollIntoView({ block: "nearest", behavior: reduce ? "auto" : "smooth" });
-                }
+                const block = blockRef.current;
+                const player = playerRef.current;
+                if (done !== "open" || !openRef.current || !block || !player) return;
+                const behavior = reduce ? "instant" : "smooth";
+                const room = scrollBody(block)?.clientHeight ?? window.innerHeight;
+                const fits = block.offsetHeight + 16 <= room;
+                const frame = player.querySelector("iframe");
+                if (fits) block.scrollIntoView({ block: "nearest", behavior });
+                else if (toggleRef.current?.matches(":focus-visible")) block.scrollIntoView({ block: "start", behavior });
+                else if (player.offsetHeight > room && frame && frame.offsetHeight <= room)
+                  frame.scrollIntoView({ block: "center", behavior });
+                else player.scrollIntoView({ block: "start", behavior });
               }}
               ref={playerRef}
-              // Room below the frame when opening scrolls it into view.
-              className="scroll-mb-4 overflow-hidden"
+              className="overflow-hidden"
             >
               {/* A Short is 9:16 and bounded by height, and its frame hugs it
                   rather than spanning the panel with empty sides; a watch
@@ -846,7 +885,9 @@ function DanceReferenceLink({ word, reference }: { word: string; reference: Danc
                     <iframe
                       src={youtubeEmbedSrc(video)}
                       title={`Reference video for ${word}`}
-                      allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+                      // Fullscreen comes from allowFullScreen, as in YouTube's own
+                      // embed code; naming it in allow too makes Chrome warn.
+                      allow="autoplay; encrypted-media; picture-in-picture"
                       allowFullScreen
                       referrerPolicy="strict-origin-when-cross-origin"
                       className={`h-full w-full ${video.vertical ? "rounded-xl" : "sm:rounded-xl"}`}

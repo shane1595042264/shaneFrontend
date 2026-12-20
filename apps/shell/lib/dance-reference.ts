@@ -69,6 +69,15 @@ const LINK_MD = /\[([^\]]*)\]\(([^)]*)\)/g;
 const ANY_URL = /https?:\/\/[^\s<>"'\u3000-\u303f\uff01-\uff5e]+/gi;
 /** What separates a title from what follows it, or hangs off the end once a link is gone. */
 const SEPARATORS = /^[\s:;,|\-\u2013\u2014\u2022\u00b7]+|[\s:;,|\-\u2013\u2014\u2022\u00b7]+$/g;
+/**
+ * The space before a label that opens a sentence: a capitalized phrase of up
+ * to four words and a colon ("How to:", "Why it wins:"), right after a
+ * sentence ends. A time like "2:30" is not a label: a label's colon is
+ * followed by a space. Nor does a sentence end at an abbreviation ("ask
+ * Mr. Wiggles: ...").
+ */
+const LABEL_AFTER_SENTENCE =
+  /((?<!\b(?:Mr|Mrs|Ms|Dr|St|Jr|Sr|No|Vol|vs|etc|feat|ft|e\.g|i\.e))[.!?]["'\u201d\u2019)\]]*|[)\]])[ \t]+(?=\p{Lu}[\p{L}\p{N}'\u2019]*(?:[ \t]+[\p{L}\p{N}'\u2019]+){0,3}:\s)/gu;
 
 export function parseDanceReference(word: string, definition: string | null | undefined): DanceReference {
   const text = (definition ?? "").replace(IMAGE_MD, " ");
@@ -99,6 +108,13 @@ export function parseDanceReference(word: string, definition: string | null | un
   }
   // A lone "." or ":" left where a link was is not a note.
   if (/^[\p{P}\s]*$/u.test(notes)) notes = "";
+  // Notes written as labelled parts on one line ("How to: ... Why it wins:
+  // ...", as all of the owner's are) start each label on its own line, so a
+  // glance mid-practice finds the part it needs. The recite card keeps line
+  // breaks, as does the panel for a card with a link (without one, the panel
+  // renders the definition itself); the grid's two-line preview folds them
+  // back into spaces.
+  notes = notes.replace(LABEL_AFTER_SENTENCE, "$1\n");
 
   return { url, platform, youtube, notes };
 }
