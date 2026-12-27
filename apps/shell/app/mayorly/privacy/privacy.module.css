@@ -1,0 +1,17 @@
+/* Mayorly's near black, ink and amber, set for reading: one column, a plain text face. */
+.policy {
+  max-width: 728px;
+  margin: 0 auto;
+  padding: 48px 24px 96px;
+  color: #edf0f1;
+  font: 400 17px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  overflow-wrap: break-word;
+}
+.policy h1 { margin: 0 0 20px; font: 600 clamp(38px, 6vw, 52px)/1.05 var(--font-barlow), sans-serif; }
+.policy h2 { margin: 44px 0 10px; font: 600 28px/1.2 var(--font-barlow), sans-serif; }
+.policy p { margin: 0 0 18px; }
+.policy ul { margin: 0 0 18px; padding-left: 22px; list-style: disc; }
+.policy li { margin-bottom: 10px; }
+.policy a { color: #f0ae3c; text-decoration: underline; text-underline-offset: 3px; }
+.policy a:focus-visible { outline: 2px solid #f0ae3c; outline-offset: 3px; }
+.policy footer { margin-top: 56px; font-size: 15px; }

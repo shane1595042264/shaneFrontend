@@ -240,6 +240,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     });
   }
 
+  // Not an element of its own, so the registry above doesn't list it.
+  entries.push({ url: `${SITE_URL}/mayorly/privacy`, changeFrequency: "monthly", priority: 0.3 });
+
   for (const row of trips) {
     entries.push({
       url: `${SITE_URL}/trips/${row.slug}`,

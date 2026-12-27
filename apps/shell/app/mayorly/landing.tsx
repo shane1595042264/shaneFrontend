@@ -14,7 +14,7 @@ import styles from "./landing.module.css";
 const DL = "/mayorly/download";
 const REPO = "https://github.com/shane1595042264/mayorly-app";
 const TESTFLIGHT = "https://testflight.apple.com/join/zCGbjPGd";
-const PRIVACY = "https://mayorly-api-production.up.railway.app/privacy";
+const PRIVACY = "/mayorly/privacy";
 const ART = "/mayorly";
 
 /** A page tomato is one minute, so a visitor sees a coin land; the app's is 25. */
