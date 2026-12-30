@@ -15,6 +15,8 @@ const DL = "/mayorly/download";
 const REPO = "https://github.com/shane1595042264/mayorly-app";
 const TESTFLIGHT = "https://testflight.apple.com/join/zCGbjPGd";
 const PRIVACY = "/mayorly/privacy";
+/** Mayorly itself, in any browser, at its own address. */
+const OPEN = "https://mayorly.app/app/";
 const ART = "/mayorly";
 
 /** A page tomato is one minute, so a visitor sees a coin land; the app's is 25. */
@@ -262,8 +264,9 @@ function Downloads({ os, big }: { os: Os; big?: boolean }) {
   return (
     <div className={`${styles.downloads} ${big ? styles.downloadsBig : ""}`}>
       {os === "windows" ? [win, mac] : [mac, win]}
+      <a className={styles.btn} href={OPEN}>Open Mayorly</a>
       <span className={styles.small}>
-        Intel Mac: <a href={`${DL}/mac-x64`}>this one</a>. Every file is on the <a href={`${REPO}/releases/latest`}>latest release</a>.
+        Open Mayorly runs it in this browser, with nothing to install. Intel Mac: <a href={`${DL}/mac-x64`}>this one</a>. Every file is on the <a href={`${REPO}/releases/latest`}>latest release</a>.
       </span>
     </div>
   );
