@@ -12,9 +12,10 @@
  *   page may reach this computer, so the page only looks on its own once that is allowed; otherwise
  *   it looks when Start is pressed.
  *
- * Start opens mayorly-art://start, which the launcher (mayorly-assets/launcher, installed by
- * `irm https://shanejli.com/art-desk/install.ps1 | iex`) answers by finding or cloning the repo and
- * starting the desk hidden; the page waits for it to answer, then turns live.
+ * Start opens mayorly-art://start, which starts the desk hidden; the page waits for it to answer,
+ * then turns live. What answers the link is the launcher on Windows (mayorly-assets/launcher,
+ * installed by `irm https://shanejli.com/art-desk/install.ps1 | iex`) and Art Desk.app on a Mac
+ * (built and installed there by `npm run app`). Anywhere else there is no desk to start.
  */
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { API_URL } from "@/lib/api-url";
@@ -23,7 +24,12 @@ import styles from "./art-desk.module.css";
 const DESK = "http://127.0.0.1:4780";
 const REPO = "shane1595042264/mayorly-assets";
 const RAW = `https://raw.githubusercontent.com/${REPO}`;
-const INSTALL = "irm https://shanejli.com/art-desk/install.ps1 | iex";
+type Computer = "windows" | "mac" | "other";
+const INSTALL: Record<"windows" | "mac", string> = {
+  windows: "irm https://shanejli.com/art-desk/install.ps1 | iex",
+  // Uses the clone where there is one. Art Desk.app looks in this folder first.
+  mac: `cd ~/Documents && { [ -d mayorly-assets ] || git clone https://github.com/${REPO}.git; } && cd mayorly-assets && npm run app`,
+};
 const POLL_MS = 15_000;
 const START_WAIT_MS = 180_000;
 
@@ -154,6 +160,12 @@ async function probeDesk(ms = 1500) {
   }
 }
 
+/** An iPad says Macintosh too, but it has a touch screen and no Art Desk.app. */
+function thisComputer(): Computer {
+  if (/Windows/i.test(navigator.userAgent)) return "windows";
+  return /Macintosh/i.test(navigator.userAgent) && navigator.maxTouchPoints < 2 ? "mac" : "other";
+}
+
 /**
  * Chrome asks before a public page reaches this computer (Local Network Access). "free": this browser
  * never asks, or the page is itself on this computer (a dev server), so look whenever.
@@ -244,7 +256,7 @@ export function ArtDesk() {
   const [setupHot, setSetupHot] = useState(false);
   const [toastMsg, setToastMsg] = useState<{ text: string; bad: boolean; on: boolean }>({ text: "", bad: false, on: false });
   const [flashing, setFlashing] = useState<Set<string>>(new Set());
-  const [isWindows, setIsWindows] = useState(true);
+  const [computer, setComputer] = useState<Computer>("windows");
   const toastTimer = useRef(0);
   const es = useRef<EventSource | null>(null);
   const pending = useRef<{ verb: Verb; id: string } | null>(null);
@@ -261,7 +273,7 @@ export function ArtDesk() {
     setSel(store.get("artdesk.sel"));
     setShowBays(store.get("artdesk.bays") !== "0");
     setDoneOpen(store.get("artdesk.doneOpen") === "1");
-    setIsWindows(/Windows/i.test(navigator.userAgent));
+    setComputer(thisComputer());
   }, []);
 
   // ---------------------------------------------------------------- GitHub, while no desk is live here
@@ -355,7 +367,7 @@ export function ArtDesk() {
     setStarting(Date.now());
     setWaited(0);
     if (await probeDesk()) return connectLive();
-    if (/Windows/i.test(navigator.userAgent)) window.location.href = "mayorly-art://start";
+    if (thisComputer() !== "other") window.location.href = "mayorly-art://start";
   }, [connectLive]);
 
   useEffect(() => {
@@ -448,14 +460,15 @@ export function ArtDesk() {
     return () => document.removeEventListener("keydown", onKey);
   }, [slots.length, ordered, sel, current, pick, press]);
 
+  const setup = computer === "mac" ? "mac" : "windows";
   const copy = useCallback(async () => {
     try {
-      await navigator.clipboard.writeText(INSTALL);
-      toast("Copied. Paste it into PowerShell and press Enter.");
+      await navigator.clipboard.writeText(INSTALL[setup]);
+      toast(`Copied. Paste it into ${setup === "mac" ? "Terminal" : "PowerShell"} and press Enter.`);
     } catch {
       toast("Select the line and copy it.", true);
     }
-  }, [toast]);
+  }, [toast, setup]);
 
   // ---------------------------------------------------------------- render
   const n = (f: (s: Slot) => boolean) => slots.filter(f).length;
@@ -513,15 +526,20 @@ export function ArtDesk() {
         <div className={styles.banner} role="status">
           <span className={styles.spinner} aria-hidden="true" />
           <div>
-            {isWindows ? (
+            {computer === "windows" ? (
               <p>
                 <b>Starting the desk on this computer.</b> If Chrome asks to open Mayorly Art Desk, choose Open (tick Always allow), and Allow it to reach this computer.
                 {" "}A first start may take a minute while it fetches the repo.
                 {waited > 10_000 && <> Nothing happening? This computer is not set up yet: run the line at the bottom once.</>}
               </p>
+            ) : computer === "mac" ? (
+              <p>
+                <b>Starting the desk on this Mac.</b> If your browser asks to open Art Desk, choose Open, and allow this page to reach this computer.
+                {waited > 10_000 && <> Nothing happening? Open Art Desk from Spotlight: it is the same desk. If it is not there, run the line at the bottom once.</>}
+              </p>
             ) : (
               <p>
-                <b>Waiting for a desk on this computer.</b> The launcher is Windows only for now: in mayorly-assets, run <code>npm run desk</code>, and this page turns live.
+                <b>Waiting for a desk on this computer.</b> The desk runs on a Mac or a Windows computer, with Aseprite. Open this page there and press Start.
               </p>
             )}
           </div>
@@ -577,21 +595,27 @@ export function ArtDesk() {
       <section ref={setupRef} className={cx(styles.setup, setupHot && styles.setupHot)} aria-labelledby="art-desk-setup">
         <h2 id="art-desk-setup">Draw on this computer</h2>
         <p>
-          Once per Windows computer, in PowerShell. After that, Start on this page opens the desk here, and what you draw reaches GitHub (and this page) on its own.
+          {computer === "mac" ? "Once per Mac, in Terminal." : "Once per Windows computer, in PowerShell."} After that, Start on this page opens the desk here, and what you draw reaches GitHub (and this page) on its own.
         </p>
         <div className={styles.cmd}>
-          <code>{INSTALL}</code>
+          <code>{INSTALL[setup]}</code>
           <button type="button" className={cx(styles.btn, styles.ghost)} onClick={copy}>Copy</button>
         </div>
-        <ul className={styles.steps}>
-          <li><b>Gets what is missing</b>Git and Node.js, through winget, which asks before it installs.</li>
-          <li><b>Finds the repo</b>A clone of mayorly-assets anywhere on the computer, or a fresh one in Documents\Mayorly.</li>
-          <li><b>Signs git in once</b>So the desk can send your drawings to GitHub with nobody typing a git command.</li>
-          <li><b>Wires up Start</b>The mayorly-art:// link this page opens, and an Art desk shortcut in Start and on the desktop.</li>
-        </ul>
-        <p className={styles.dim} style={{ marginTop: 12, marginBottom: 0 }}>
-          On a Mac, for now: clone the repo and run <code>npm run desk</code>; this page finds it the same way.
-        </p>
+        {setup === "mac" ? (
+          <ul className={styles.steps}>
+            <li><b>Needs three things first</b>Node.js, git signed in to GitHub, and Apple&apos;s command line tools (<code>xcode-select --install</code>).</li>
+            <li><b>Finds the repo</b>mayorly-assets in your Documents, or a fresh clone there.</li>
+            <li><b>Makes the app</b>Art Desk, in Applications. Open it from Spotlight for the desk in a window of its own.</li>
+            <li><b>Wires up Start</b>The mayorly-art:// link this page opens, which starts the desk with no window.</li>
+          </ul>
+        ) : (
+          <ul className={styles.steps}>
+            <li><b>Gets what is missing</b>Git and Node.js, through winget, which asks before it installs.</li>
+            <li><b>Finds the repo</b>A clone of mayorly-assets anywhere on the computer, or a fresh one in Documents\Mayorly.</li>
+            <li><b>Signs git in once</b>So the desk can send your drawings to GitHub with nobody typing a git command.</li>
+            <li><b>Wires up Start</b>The mayorly-art:// link this page opens, and an Art desk shortcut in Start and on the desktop.</li>
+          </ul>
+        )}
       </section>
 
       <div className={cx(styles.toast, toastMsg.on && styles.toastOn, toastMsg.bad && styles.toastBad)} role="status">{toastMsg.text}</div>
