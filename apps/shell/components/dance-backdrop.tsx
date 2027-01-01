@@ -13,8 +13,8 @@ import { DANCE_POINTS_URL, unpack, type DanceTrack } from "@/lib/dance-track";
 
 /**
  * How bright the figure is, from 0 to 1. This is the one number to change.
- * Dots that overlap add up to white and no further, so nothing behind a label
- * is ever brighter than this. Above about 0.14 the smallest grey labels fall
+ * Dots that overlap add up to white and no further, so the figure never adds
+ * more light than this behind a label, on top of the page's own. Above about 0.14 the smallest grey labels fall
  * under 4.5:1.
  */
 const BRIGHTNESS = 0.14;
@@ -115,7 +115,7 @@ export function DanceBackdrop() {
       { signal: stop.signal },
     );
 
-    // The table first: its entrance is over before the file is asked for.
+    // The table first: the file is asked for once most of its entrance has run.
     const wait = setTimeout(() => {
       load(stop.signal).then(
         (got) => {

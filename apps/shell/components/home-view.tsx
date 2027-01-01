@@ -9,10 +9,19 @@ import { PortfolioView } from "./portfolio-view";
 import { useAuth } from "@/lib/auth-context";
 import { withViewTransition } from "@/lib/view-transition";
 
-/** The figure behind the table. Its code is asked for only when it is shown. */
-const DanceBackdrop = dynamic(() => import("./dance-backdrop").then((m) => m.DanceBackdrop), {
-  ssr: false,
-});
+/**
+ * The figure behind the table. Its code is asked for only when it is shown, and
+ * when that fails (an old tab after a deploy, a weak signal) only the figure is
+ * missing: a rejected import here would put the error screen over the page.
+ */
+const DanceBackdrop = dynamic(
+  () =>
+    import("./dance-backdrop").then(
+      (m) => m.DanceBackdrop,
+      () => () => null,
+    ),
+  { ssr: false },
+);
 
 /**
  * The homepage's two faces (SHAN-517).

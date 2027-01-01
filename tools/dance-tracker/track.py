@@ -2,7 +2,8 @@
 
 A model (MediaPipe Pose Landmarker, Google, Apache 2.0) finds the person's
 outline and body joints. Optical flow carries each point along with the body
-from frame to frame. Only the points are written out: no picture, no joints.
+from frame to frame. Only the points are written out, unless --check is given:
+that also writes pictures of the video beside the points and the joints.
 
     python3.12 -m venv ~/dance-env && ~/dance-env/bin/pip install mediapipe opencv-python-headless
     curl -o ~/dance-env/pose.task https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_heavy/float16/latest/pose_landmarker_heavy.task
