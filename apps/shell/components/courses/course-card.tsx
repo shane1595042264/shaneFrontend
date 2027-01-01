@@ -2,7 +2,7 @@
 
 import Link from "@/components/transition-link";
 import { motion } from "framer-motion";
-import { coursePath, type Course } from "@/lib/api/courses";
+import { courseByline, coursePath, type Course } from "@/lib/api/courses";
 import { categoryStyle, DIFFICULTY_STYLES } from "./category-styles";
 import { GeneratedCover } from "./generated-cover";
 import { StarRating } from "./star-rating";
@@ -37,6 +37,7 @@ export function CertificateBadge() {
 
 export function CourseCard({ course }: { course: Course }) {
   const style = categoryStyle(course.category);
+  const byline = courseByline(course);
   return (
     <motion.li
       variants={cardVariants}
@@ -93,6 +94,7 @@ export function CourseCard({ course }: { course: Course }) {
               </span>
             )}
           </div>
+          {byline && <p className="truncate text-sm text-gray-300">{byline}</p>}
           {course.description && (
             <p className="line-clamp-2 text-sm text-gray-400">{course.description}</p>
           )}

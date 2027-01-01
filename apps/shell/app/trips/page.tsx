@@ -1,4 +1,5 @@
 import Link from "@/components/transition-link";
+import { UploadFirstTrip, UploadTripButton } from "@/components/trips/upload-link";
 import { RelativeTime } from "@/lib/format-time";
 import { API_URL } from "@/lib/api-url";
 
@@ -44,16 +45,10 @@ export default async function TripsIndexPage() {
         <div>
           <h1 className="text-3xl font-semibold tracking-tight">Trips</h1>
           <p className="mt-2 text-sm text-muted-foreground">
-            Travel itineraries — drop in an HTML file and it becomes its own page.
+            Travel itineraries, each on its own page.
           </p>
         </div>
-        <Link
-          href="/trips/new"
-          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-white px-4 text-sm font-medium text-black hover:bg-gray-200"
-        >
-          <span aria-hidden="true">＋</span>
-          Upload HTML
-        </Link>
+        <UploadTripButton />
       </header>
 
       <Link
@@ -71,7 +66,7 @@ export default async function TripsIndexPage() {
 
       {trips.length === 0 ? (
         <p className="text-sm text-muted-foreground">
-          No trips yet. <Link href="/trips/new" className="underline">Upload your first one.</Link>
+          No trips yet. <UploadFirstTrip />
         </p>
       ) : (
         <ul className="grid gap-3 sm:grid-cols-2">

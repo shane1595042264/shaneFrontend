@@ -1,12 +1,13 @@
 "use client";
 
 import Link from "@/components/transition-link";
+import { OwnerOnly } from "@/components/owner-only";
 import { useAuth } from "@/lib/auth-context";
 
 /**
  * SHAN-487. The shared gate for the blog's authoring routes. Renders a skeleton
  * while auth resolves, a sign-in prompt for anonymous visitors, and the form
- * only once we have a user.
+ * only for the site's owner, whose posts are the only ones accepted.
  *
  * Gated on `useAuth().user`, never on "a token exists in localStorage": a
  * revoked token still sits in storage and /api/auth/me answers 200 with
@@ -50,5 +51,9 @@ export function AuthorOnly({
     );
   }
 
-  return <>{children}</>;
+  return (
+    <OwnerOnly message="Only the site's owner can write here." backHref={backHref} backLabel={backLabel}>
+      {children}
+    </OwnerOnly>
+  );
 }

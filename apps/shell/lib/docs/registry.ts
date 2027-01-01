@@ -138,8 +138,8 @@ export const DOC_PAGES: DocPage[] = [
     description:
       "The course catalog: AI classification on create, covers, star ratings, comments, lessons, recite steps, exams, the recall check and certificates.",
     body: coursesApi,
-    lastModified: "2026-12-09T09:10:00-06:00",
-    bodyFingerprint: "97df5352",
+    lastModified: "2026-12-31T23:32:53-06:00",
+    bodyFingerprint: "ef64b745",
   },
   {
     slug: "scoreboard-api",
@@ -165,8 +165,8 @@ export const DOC_PAGES: DocPage[] = [
     description:
       "Free-text note ingest with AI classification, plus knowledge entries, vocabulary, and comments.",
     body: knowledgeApi,
-    lastModified: "2026-12-31T22:20:00-06:00",
-    bodyFingerprint: "5faae31b",
+    lastModified: "2026-12-31T23:32:53-06:00",
+    bodyFingerprint: "393908c6",
   },
   {
     slug: "ai-api",

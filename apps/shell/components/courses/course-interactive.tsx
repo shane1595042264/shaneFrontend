@@ -5,6 +5,7 @@ import Link from "@/components/transition-link";
 import { useTransitionRouter as useRouter } from "@/lib/view-transition";
 import { useAuth } from "@/lib/auth-context";
 import {
+  courseByline,
   clearCourseRating,
   coursePath,
   deleteCourse,
@@ -310,6 +311,7 @@ export function CourseInteractive({
             <h1 className="text-3xl font-bold leading-tight tracking-tight text-white drop-shadow sm:text-4xl">
               {course.title}
             </h1>
+            {courseByline(course) && <p className="text-sm text-gray-200">{courseByline(course)}</p>}
             <div className="flex flex-wrap items-center gap-1.5 text-xs">
               {course.visibility === "private" && <PrivateBadge />}
               {course.certified && <CertificateBadge />}

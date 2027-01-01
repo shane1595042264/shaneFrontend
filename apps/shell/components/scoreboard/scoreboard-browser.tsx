@@ -2,8 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "@/components/transition-link";
-import { useAuth } from "@/lib/auth-context";
-import { useHydrated } from "@/lib/use-hydrated";
+import { useSiteOwner } from "@/lib/use-site-owner";
 import {
   listGames,
   listMatches,
@@ -56,12 +55,9 @@ export function ScoreboardBrowser({
   initialPlayers: Player[] | null;
   initialMatches: Match[] | null;
 }) {
-  const { user: authUser } = useAuth();
-  const hydrated = useHydrated();
   // SHAN-492: the admin controls are server-rendered absent because the server
-  // cannot know who is asking. Gating on `useAuth().user` alone would render
-  // them during this component's hydration pass and throw React #418.
-  const isAdmin = hydrated && !!authUser;
+  // cannot know who is asking; useSiteOwner is false until after hydration.
+  const isAdmin = useSiteOwner();
 
   const seeded = initialGames !== null;
   const [games, setGames] = useState<Game[]>(initialGames ?? []);

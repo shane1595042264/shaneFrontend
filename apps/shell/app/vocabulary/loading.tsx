@@ -1,19 +1,6 @@
 export default function VocabularyLoading() {
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end gap-3">
-        <div className="flex-1 min-w-[200px] space-y-1">
-          <div className="rounded bg-white/8 animate-pulse h-3 w-24" />
-          <div className="rounded bg-white/8 animate-pulse h-9 w-full" />
-        </div>
-        <div className="space-y-1">
-          <div className="rounded bg-white/8 animate-pulse h-3 w-16" />
-          <div className="rounded bg-white/8 animate-pulse h-9 w-32" />
-        </div>
-        <div className="rounded bg-white/8 animate-pulse h-5 w-20" />
-        <div className="rounded bg-white/8 animate-pulse h-9 w-16" />
-      </div>
-
       <div className="flex flex-wrap items-center gap-3">
         <div className="rounded bg-white/8 animate-pulse h-9 w-48" />
         <div className="rounded bg-white/8 animate-pulse h-9 w-36" />

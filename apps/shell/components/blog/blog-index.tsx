@@ -252,7 +252,7 @@ export function BlogIndex({ initialPosts, initialNextCursor }: Props) {
     <div className="flex flex-col gap-8 lg:flex-row lg:gap-10">
       <aside className="lg:w-52 lg:shrink-0">
         <div className="space-y-4 lg:sticky lg:top-under-header-8 lg:transition-[top] lg:duration-[420ms] lg:ease-[var(--ease-glide)] lg:motion-reduce:transition-none">
-          {hydrated && user && (
+          {hydrated && user?.isSiteOwner && (
             <Link
               href="/blog/new"
               className="flex min-h-11 w-full items-center justify-center rounded-md bg-white px-3 text-sm font-medium text-black hover:bg-gray-200"

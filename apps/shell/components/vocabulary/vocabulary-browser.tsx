@@ -16,6 +16,7 @@ import { WordDetail } from "@/components/vocabulary/word-detail";
 import { FocusTrappedDiv } from "@/components/focus-trapped-div";
 import { InlineErrorState } from "@/components/inline-error-state";
 import { LoadError } from "@/components/load-error";
+import { useSiteOwner } from "@/lib/use-site-owner";
 import { humanizeActionError } from "@/lib/humanize-error";
 
 interface VocabularyBrowserProps {
@@ -28,6 +29,7 @@ interface VocabularyBrowserProps {
 }
 
 export function VocabularyBrowser({ initialWords }: VocabularyBrowserProps) {
+  const isOwner = useSiteOwner();
   const [words, setWords] = useState<VocabWord[]>(initialWords ?? []);
   const [languages, setLanguages] = useState<string[]>([]);
   const [labels, setLabels] = useState<string[]>([]);
@@ -196,7 +198,7 @@ export function VocabularyBrowser({ initialWords }: VocabularyBrowserProps) {
         </div>
       )}
 
-      <AddWordForm onSubmit={handleAddWord} loading={adding} />
+      {isOwner && <AddWordForm onSubmit={handleAddWord} loading={adding} />}
 
       <FilterBar
         languages={languages}
@@ -237,10 +239,12 @@ export function VocabularyBrowser({ initialWords }: VocabularyBrowserProps) {
       ) : words.length === 0 ? (
         <div className="text-center py-16 text-gray-400">
           <p className="text-lg mb-2">No words yet</p>
-          <p className="text-sm">
-            Add your first vocabulary word above. AI will auto-generate
-            definitions, pronunciation, and labels.
-          </p>
+          {isOwner && (
+            <p className="text-sm">
+              Add your first vocabulary word above. AI will auto-generate
+              definitions, pronunciation, and labels.
+            </p>
+          )}
         </div>
       ) : (
         <div className={`grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 transition-opacity ${loading ? "opacity-50" : ""}`}>
@@ -249,7 +253,7 @@ export function VocabularyBrowser({ initialWords }: VocabularyBrowserProps) {
               key={word.id}
               word={word}
               onClick={(w) => setSelectedWordId(w.id)}
-              onDelete={(id) => setDeleteConfirmId(id)}
+              onDelete={isOwner ? (id) => setDeleteConfirmId(id) : undefined}
               deleting={deletingId === word.id}
             />
           ))}
@@ -260,6 +264,7 @@ export function VocabularyBrowser({ initialWords }: VocabularyBrowserProps) {
         <WordDetail
           wordId={selectedWordId}
           allWords={words}
+          canEdit={isOwner}
           onClose={() => setSelectedWordId(null)}
           onWordUpdated={() => {
             loadWords();
@@ -312,19 +317,6 @@ export function VocabularyBrowser({ initialWords }: VocabularyBrowserProps) {
 function VocabularySkeleton() {
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end gap-3">
-        <div className="flex-1 min-w-[200px] space-y-1">
-          <div className="rounded bg-white/8 animate-pulse h-3 w-24" />
-          <div className="rounded bg-white/8 animate-pulse h-9 w-full" />
-        </div>
-        <div className="space-y-1">
-          <div className="rounded bg-white/8 animate-pulse h-3 w-16" />
-          <div className="rounded bg-white/8 animate-pulse h-9 w-32" />
-        </div>
-        <div className="rounded bg-white/8 animate-pulse h-5 w-20" />
-        <div className="rounded bg-white/8 animate-pulse h-9 w-16" />
-      </div>
-
       <div className="flex flex-wrap items-center gap-3">
         <div className="rounded bg-white/8 animate-pulse h-9 w-48" />
         <div className="rounded bg-white/8 animate-pulse h-9 w-36" />

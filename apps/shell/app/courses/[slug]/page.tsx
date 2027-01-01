@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { CourseInteractive } from "@/components/courses/course-interactive";
-import type { Course } from "@/lib/api/courses";
+import { courseByline, type Course } from "@/lib/api/courses";
 import type { CourseContent } from "@/lib/course-lessons";
 import { API_URL } from "@/lib/api-url";
 
@@ -134,7 +134,12 @@ export default async function CoursePage({ params }: PageProps) {
     name: course.title,
     ...(course.description ? { description: course.description } : {}),
     url: courseUrl,
-    provider: { "@type": "Person", name: "Shane Li", url: SITE_URL },
+    // Someone else's course names them as its provider, never the site's owner.
+    ...(!courseByline(course)
+      ? { provider: { "@type": "Person", name: "Shane Li", url: SITE_URL } }
+      : course.author?.name
+        ? { provider: { "@type": "Person", name: course.author.name } }
+        : {}),
     ...(course.rating.count > 0 && course.rating.average !== null
       ? {
           aggregateRating: {

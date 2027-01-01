@@ -2,7 +2,7 @@ const body = `# Knowledge API
 
 Free-text note ingest with AI classification, plus structured entries, connections, and comments. Mounted at \`/api/knowledge\`. The vocabulary module (\`/api/vocabulary\`) writes the same underlying table with a narrower surface.
 
-Only the site's owner can write here: a signed-in caller who is not the owner, and any PAT of theirs, gets 403 \`{error, code:"site_owner_required"}\`. Comments stay open to every signed-in reader, and reciting your own cards needs no more than the scope.
+Only the site's owner can write here: a signed-in caller who is not the owner, and any PAT of theirs, gets 403 \`{error, code:"site_owner_required"}\`. That covers reciting and dancing too, since a pass shows on the public card. Comments stay open to every signed-in reader.
 
 ## Note ingest (the interesting endpoint)
 

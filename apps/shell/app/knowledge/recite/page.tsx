@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { AuthGate } from "@/components/auth-gate";
+import { OwnerOnly } from "@/components/owner-only";
 import { ReciteApp } from "@/components/knowledge/recite/recite-app";
 import { ReciteBackLink } from "@/components/knowledge/recite/recite-back-link";
 
@@ -35,7 +36,9 @@ export default function RecitePage() {
       back={<ReciteBackLink />}
       message="Sign in to recite and dance your cards. Every place you nail one is saved."
     >
-      <ReciteApp />
+      <OwnerOnly message="Only the site's owner can recite these cards." backHref="/knowledge" backLabel="Knowledge">
+        <ReciteApp />
+      </OwnerOnly>
     </AuthGate>
   );
 }

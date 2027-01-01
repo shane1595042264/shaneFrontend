@@ -7,6 +7,8 @@ export interface AuthUser {
   avatarUrl: string | null;
   /** IANA timezone the user posts in. Falls back to America/Chicago server-side. */
   timezone: string;
+  /** The site's owner, the only account that can write to the public pages. */
+  isSiteOwner?: boolean;
 }
 
 export async function updateMyTimezone(timezone: string): Promise<{ timezone: string }> {

@@ -15,6 +15,8 @@ import { humanizeActionError, humanizeError } from "@/lib/humanize-error";
 interface WordDetailProps {
   wordId: string;
   allWords: VocabWord[];
+  /** The site's owner, the only one the changes below are accepted from. */
+  canEdit: boolean;
   onClose: () => void;
   onWordUpdated: () => void;
 }
@@ -30,6 +32,7 @@ const CONNECTION_TYPES = [
 export function WordDetail({
   wordId,
   allWords,
+  canEdit,
   onClose,
   onWordUpdated,
 }: WordDetailProps) {
@@ -277,24 +280,28 @@ export function WordDetail({
           </div>
         )}
 
-        <button
-          onClick={handleEnrich}
-          disabled={enriching}
-          className="mb-6 px-3 py-1.5 text-xs bg-purple-600/20 border border-purple-500/30 text-purple-400 rounded hover:bg-purple-600/30 disabled:opacity-50 transition-colors"
-        >
-          {enriching ? "Enriching..." : "Re-enrich with AI"}
-        </button>
+        {canEdit && (
+          <button
+            onClick={handleEnrich}
+            disabled={enriching}
+            className="mb-6 px-3 py-1.5 text-xs bg-purple-600/20 border border-purple-500/30 text-purple-400 rounded hover:bg-purple-600/30 disabled:opacity-50 transition-colors"
+          >
+            {enriching ? "Enriching..." : "Re-enrich with AI"}
+          </button>
+        )}
 
         {/* Connections */}
         <div className="border-t border-white/8 pt-4">
           <div className="flex items-center justify-between mb-3">
             <h3 className="text-xs text-gray-400 uppercase">Connections</h3>
-            <button
-              onClick={() => setShowConnectForm(!showConnectForm)}
-              className="text-xs text-blue-400 hover:text-blue-300"
-            >
-              {showConnectForm ? "Cancel" : "+ Connect"}
-            </button>
+            {canEdit && (
+              <button
+                onClick={() => setShowConnectForm(!showConnectForm)}
+                className="text-xs text-blue-400 hover:text-blue-300"
+              >
+                {showConnectForm ? "Cancel" : "+ Connect"}
+              </button>
+            )}
           </div>
 
           {showConnectForm && (
@@ -364,14 +371,16 @@ export function WordDetail({
                         ({otherWord?.language})
                       </span>
                     </div>
-                    <button
-                      onClick={() => handleDeleteConnection(conn.id)}
-                      disabled={removingId !== null}
-                      aria-label={removingId === conn.id ? "Deleting connection" : "Delete connection"}
-                      className="text-xs text-gray-400 hover:text-red-400 disabled:opacity-50 disabled:hover:text-gray-400"
-                    >
-                      &times;
-                    </button>
+                    {canEdit && (
+                      <button
+                        onClick={() => handleDeleteConnection(conn.id)}
+                        disabled={removingId !== null}
+                        aria-label={removingId === conn.id ? "Deleting connection" : "Delete connection"}
+                        className="text-xs text-gray-400 hover:text-red-400 disabled:opacity-50 disabled:hover:text-gray-400"
+                      >
+                        &times;
+                      </button>
+                    )}
                   </div>
                 );
               })}

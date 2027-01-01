@@ -41,7 +41,7 @@ export function PostActions({ slug, authorId }: { slug: string; authorId: string
   // SHAN-492: `hydrated` keeps this island empty during its own hydration
   // render. The post page is ISR, so the prerendered HTML never has these
   // controls, and the auth context can resolve before this subtree hydrates.
-  if (!hydrated || !user || user.id !== authorId) return null;
+  if (!hydrated || !user?.isSiteOwner || user.id !== authorId) return null;
 
   const confirmDelete = async () => {
     setDeleting(true);

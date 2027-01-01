@@ -1,5 +1,6 @@
 import { ImageResponse } from "next/og";
 import { CATEGORY_STYLES } from "@/components/courses/category-styles";
+import { courseByline } from "@/lib/api/courses";
 import { API_URL } from "@/lib/api-url";
 
 export const alt = "Course card";
@@ -12,6 +13,7 @@ interface CourseLite {
   difficulty: string;
   durationMinutes: number | null;
   rating: { average: number | null; count: number };
+  author?: { name: string | null; isSiteOwner: boolean };
 }
 
 async function fetchCourse(slug: string): Promise<CourseLite | null> {
@@ -59,6 +61,9 @@ export default async function OgImage({
           {title}
         </div>
         <div style={{ display: "flex", gap: 16, fontSize: 26, opacity: 0.9 }}>
+          {course && courseByline(course) ? (
+            <div style={{ display: "flex" }}>{courseByline(course)}</div>
+          ) : null}
           {course && <div style={{ display: "flex" }}>{course.category}</div>}
           {course && <div style={{ display: "flex" }}>{course.difficulty}</div>}
           {course?.durationMinutes ? (

@@ -384,7 +384,8 @@ export function LessonEditor({
     { id: "outline", label: "Outline" },
     { id: "issues", label: issues.length ? `Issues ${issues.length}` : "Issues" },
     { id: "add", label: "Add" },
-    { id: "certificate", label: "Certificate" },
+    // A certificate is signed by the site's owner, so only their courses give one.
+    ...(course.author?.isSiteOwner ? [{ id: "certificate" as const, label: "Certificate" }] : []),
     { id: "api", label: "API" },
   ];
 

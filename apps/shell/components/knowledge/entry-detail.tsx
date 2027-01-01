@@ -624,12 +624,14 @@ export function EntryDetail({
                 </span>
               )}
             </h3>
-            <button
-              onClick={() => setShowConnectForm(!showConnectForm)}
-              className={`inline-flex h-8 items-center rounded-full px-3 text-sm text-gray-300 transition-colors hover:bg-white/[0.06] hover:text-white ${FOCUS_RING}`}
-            >
-              {showConnectForm ? "Cancel" : "+ Connect"}
-            </button>
+            {canEdit && (
+              <button
+                onClick={() => setShowConnectForm(!showConnectForm)}
+                className={`inline-flex h-8 items-center rounded-full px-3 text-sm text-gray-300 transition-colors hover:bg-white/[0.06] hover:text-white ${FOCUS_RING}`}
+              >
+                {showConnectForm ? "Cancel" : "+ Connect"}
+              </button>
+            )}
           </div>
 
           {showConnectForm && (
@@ -698,13 +700,15 @@ export function EntryDetail({
                         <span className="shrink-0 text-xs text-gray-400">{otherEntry.language}</span>
                       )}
                     </div>
-                    <button
-                      onClick={() => handleDeleteConnection(conn.id)}
-                      aria-label="Delete connection"
-                      className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-gray-400 transition-colors hover:bg-red-500/15 hover:text-red-300 ${FOCUS_RING}`}
-                    >
-                      &times;
-                    </button>
+                    {canEdit && (
+                      <button
+                        onClick={() => handleDeleteConnection(conn.id)}
+                        aria-label="Delete connection"
+                        className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-gray-400 transition-colors hover:bg-red-500/15 hover:text-red-300 ${FOCUS_RING}`}
+                      >
+                        &times;
+                      </button>
+                    )}
                   </li>
                 );
               })}

@@ -35,6 +35,8 @@ export interface Course {
   /** SHAN-720: finishing every lesson earns a certificate. */
   certified: boolean;
   ownerId: string;
+  /** Who made it. Missing only while an older backend is still answering. */
+  author?: { name: string | null; isSiteOwner: boolean };
   coverUrl: string | null;
   rating: CourseRatingSummary;
   commentCount: number;
@@ -66,6 +68,12 @@ export interface CourseComment {
 
 export interface CourseRatingState extends CourseRatingSummary {
   mine: number | null;
+}
+
+/** The line naming a course's author, or null on the site owner's own. */
+export function courseByline(course: Pick<Course, "author">): string | null {
+  if (!course.author || course.author.isSiteOwner) return null;
+  return `by ${course.author.name ?? "another member"}`;
 }
 
 /**

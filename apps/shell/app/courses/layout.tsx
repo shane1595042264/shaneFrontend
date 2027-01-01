@@ -6,7 +6,7 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Courses — Shane",
   description:
-    "A catalog of Shane's interactive lecture courses, auto-classified by AI, with ratings and reviews.",
+    "A catalog of interactive lecture courses, auto-classified by AI, with ratings and reviews.",
   alternates: { canonical: "https://shanejli.com/courses" },
   // No `images` key on purpose: the opengraph-image.tsx file convention emits
   // og:image plus :alt/:type/:width/:height and a cache-busting content hash,
@@ -15,7 +15,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Courses — Shane",
     description:
-      "A catalog of Shane's interactive lecture courses, auto-classified by AI, with ratings and reviews.",
+      "A catalog of interactive lecture courses, auto-classified by AI, with ratings and reviews.",
     url: "https://shanejli.com/courses",
     siteName: "Shane — Periodic Table of Life",
   },

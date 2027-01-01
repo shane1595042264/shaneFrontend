@@ -30,7 +30,7 @@ import {
   type ViewFilter,
 } from "@/lib/knowledge-filter";
 import { useAuth } from "@/lib/auth-context";
-import { useHydrated } from "@/lib/use-hydrated";
+import { useSiteOwner } from "@/lib/use-site-owner";
 import { NoteInput, type QuickAddInput } from "@/components/knowledge/note-input";
 import { CategoryTabs } from "@/components/knowledge/category-tabs";
 import {
@@ -105,13 +105,12 @@ export function KnowledgeBrowser({
   initialLocations: string[] | null;
 }) {
   const { user, loading: authLoading } = useAuth();
-  // SHAN-509: the page is server-rendered now, so the delete X on each card and
-  // the Edit button's enabled state are prerendered as signed-out — the server
-  // cannot know who is asking. Gating on `useAuth().user` alone would render
-  // them during this component's own hydration pass and throw React #418
-  // (SHAN-492); `useHydrated` is false until the commit after that.
-  const hydrated = useHydrated();
-  const currentUserId = hydrated ? user?.id ?? null : null;
+  // SHAN-509: the page is server-rendered, so it is prerendered with no
+  // writing controls: the server cannot know who is asking, and useSiteOwner is
+  // false until after hydration. Only the site's owner can add, edit, delete or
+  // recite cards, so to anyone else, signed in or not, no card is "yours".
+  const isOwner = useSiteOwner();
+  const currentUserId = isOwner ? user?.id ?? null : null;
 
   const [entries, setEntries] = useState<KnowledgeEntry[]>(initialEntries ?? []);
   const [categories, setCategories] = useState<string[]>(initialCategories ?? []);
@@ -726,14 +725,15 @@ export function KnowledgeBrowser({
       )}
 
       {/* Recite lives in the DeckBar above the cards: it acts on the cards,
-          so it sits with them (owner request). The bar renders the same for
-          everyone; auth is decided on click. */}
-      <NoteInput
-        onSubmit={handleSubmitNote}
-        onQuickAdd={handleQuickAdd}
-        loading={adding}
-        categories={categories}
-      />
+          so it sits with them (owner request). */}
+      {isOwner && (
+        <NoteInput
+          onSubmit={handleSubmitNote}
+          onQuickAdd={handleQuickAdd}
+          loading={adding}
+          categories={categories}
+        />
+      )}
 
       <div className="flex flex-wrap items-center gap-3">
         <CategoryTabs
@@ -893,15 +893,10 @@ export function KnowledgeBrowser({
                     {/* Dancing is what a dance card is for (owner request), so
                         it leads, as in the card's panel. Like the panel, it
                         shows only on your own dance cards once the page knows
-                        who you are: on anyone else's, recite could only say
-                        the card isn't yours. Until then, and signed out, every
-                        dance card has it: the prerendered page can't know who
-                        is asking (SHAN-492/509), and signed out it leads to
-                        sign-in. Nothing holds its place: Practice moves over
-                        once, and only on other people's cards. Not
+                        who you are: reciting is the site owner's alone. Not
                         prefetched: a dance grid would otherwise fetch the
                         recite page once per card. */}
-                    {isDanceCard(entry) && (!currentUserId || canDeleteEntry(entry)) && (
+                    {isDanceCard(entry) && canDeleteEntry(entry) && (
                       <Link
                         href={reciteHref(urlView, { entry: entry.id })}
                         prefetch={false}
@@ -1198,9 +1193,9 @@ function EmptyState({
   );
 }
 
-// The page's shape, mirrored by app/knowledge/loading.tsx: composer, filter
+// The page's shape, mirrored by app/knowledge/loading.tsx: filter
 // row (category pills, search, the place pair), deck bar (count, Pick one at
-// random, Recite: the DeckBar's own placeholder), grid. Change the page's
+// random: the DeckBar's own placeholder), grid. Change the page's
 // shape and change both. The sizes are the page's own; loading.tsx says where
 // each comes from.
 const SKELETON_PILL_WIDTHS = ["w-11", "w-[70px]", "w-[66px]", "w-[74px]", "w-24"];
@@ -1210,8 +1205,6 @@ function KnowledgeSkeleton() {
   return (
     <div className="space-y-6" aria-busy="true">
       <span className="sr-only">Loading cards</span>
-      <div className="h-12 w-full rounded-xl bg-white/[0.05] motion-safe:animate-pulse" />
-
       <div className="flex flex-wrap items-center gap-3">
         <div className="flex flex-wrap gap-1.5">
           {SKELETON_PILL_WIDTHS.map((w) => (

@@ -3,8 +3,7 @@
 import { useEffect, useState, type MouseEvent, type ReactNode } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import Link from "@/components/transition-link";
-import { useAuth } from "@/lib/auth-context";
-import { useHydrated } from "@/lib/use-hydrated";
+import { useSiteOwner } from "@/lib/use-site-owner";
 import { useTransitionRouter as useRouter } from "@/lib/view-transition";
 import { hasViewFilter, reciteHref, viewNoun, type ViewFilter } from "@/lib/knowledge-filter";
 import { FOCUS_RING, FOCUS_RING_OFFSET } from "./focus-ring";
@@ -124,11 +123,10 @@ export function DeckBar({
   onOpenRandom: () => void;
 }) {
   // /knowledge is prerendered signed out, so nothing below may branch the
-  // markup on auth in the hydration render (SHAN-492). The handlers read auth
-  // at click time, the way PracticeButton does, and the one label that
-  // depends on it waits for `hydrated`.
-  const { user, loading } = useAuth();
-  const hydrated = useHydrated();
+  // markup on auth in the hydration render (SHAN-492). useSiteOwner is false
+  // until after it. Only the site's owner recites: everyone else gets the
+  // random pick alone.
+  const isOwner = useSiteOwner();
   const router = useRouter();
   const reduce = useReducedMotion() ?? false;
   const [queued, setQueued] = useState<Pill | null>(null);
@@ -137,17 +135,10 @@ export function DeckBar({
   const [revealed] = useState(pending);
   const showActions = !editMode && count > 0;
 
-  // Signed out, or nothing here to recite: a random card's panel is still a
-  // useful answer to "pick one at random", where the recite page would only
-  // dead-end on a sign-in screen or an empty deck. While auth is still
-  // settling the link goes through, and the recite page's AuthGate decides.
-  const randomOpensPanel = !loading && (!user || block !== null);
-
-  // Signed-out visitors learn what Recite needs before they click it. The
-  // recite page signs them in where they land, with no redirect, so the link
-  // still goes there and they come out of sign-in on this view's deck.
-  const signedOut = hydrated && !loading && !user;
-  const reciteLabel = signedOut ? "Sign in to recite" : hasViewFilter(view) ? "Recite these" : "Recite";
+  // For a visitor, or with nothing here to recite, a random card's panel is the
+  // useful answer to "pick one at random": the recite page would dead-end.
+  const randomOpensPanel = !isOwner || block !== null;
+  const reciteLabel = hasViewFilter(view) ? "Recite these" : "Recite";
 
   // A held click, carried out once the new list (and, for a "not memorized
   // at X" list, the check behind `block`) has landed, exactly as a click on
@@ -195,7 +186,7 @@ export function DeckBar({
     block === "checking" || block === "all-memorized"
       ? // Text only, so it may shrink and wrap beside a long count line.
         "flex items-center sm:min-w-0"
-      : block
+      : block || !isOwner
         ? "grid grid-cols-1 gap-2 sm:flex sm:shrink-0 sm:items-center"
         : // Two equal columns below 640px: at 375px each is ~160px, and the
           // longer label ("Pick one at random", ~124px at 14px Geist) fits
@@ -262,19 +253,34 @@ export function DeckBar({
             <AllMemorized>{allMemorizedLine(view, yoursDone)}</AllMemorized>
           ) : (
             <>
-              <Link
-                href={reciteHref(view, { random: true })}
-                onClick={onRandomClick}
-                aria-describedby={SCOPE_ID}
-                aria-busy={queued === "random" || undefined}
-                className={`${QUIET_PILL} ${dim("random")}`}
-              >
-                <PillLabel held={queued === "random"}>
-                  <DieIcon />
-                  Pick one at random
-                </PillLabel>
-              </Link>
-              {block ? (
+              {isOwner ? (
+                <Link
+                  href={reciteHref(view, { random: true })}
+                  onClick={onRandomClick}
+                  aria-describedby={SCOPE_ID}
+                  aria-busy={queued === "random" || undefined}
+                  className={`${QUIET_PILL} ${dim("random")}`}
+                >
+                  <PillLabel held={queued === "random"}>
+                    <DieIcon />
+                    Pick one at random
+                  </PillLabel>
+                </Link>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => (busy ? setQueued("random") : onOpenRandom())}
+                  aria-describedby={SCOPE_ID}
+                  aria-busy={queued === "random" || undefined}
+                  className={`${QUIET_PILL} ${dim("random")}`}
+                >
+                  <PillLabel held={queued === "random"}>
+                    <DieIcon />
+                    Pick one at random
+                  </PillLabel>
+                </button>
+              )}
+              {!isOwner ? null : block ? (
                 <p className="text-[13px] text-gray-400 sm:order-first">{BLOCK_REASON[block]}</p>
               ) : (
                 <Link
@@ -315,9 +321,8 @@ export function DeckBarPlaceholder({ still = false }: { still?: boolean }) {
       className="grid grid-cols-[minmax(0,1fr)_auto] grid-rows-[minmax(2rem,auto)] items-center gap-3 sm:flex sm:justify-between"
     >
       <div className={`h-4 w-32 rounded bg-white/[0.05] ${pulse}`} />
-      <div className="col-span-2 grid grid-cols-2 gap-2 max-[360px]:grid-cols-1 sm:flex">
+      <div className="col-span-2 sm:flex">
         <div className={`h-11 rounded-full bg-white/[0.05] sm:h-10 sm:w-[179px] ${pulse}`} />
-        <div className={`h-11 rounded-full bg-white/[0.08] sm:h-10 sm:w-[104px] ${pulse}`} />
       </div>
     </div>
   );

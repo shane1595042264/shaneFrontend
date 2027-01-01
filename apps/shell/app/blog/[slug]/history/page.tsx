@@ -107,7 +107,7 @@ export default function BlogHistoryPage() {
     };
   }, [slug, attempt]);
 
-  const isAuthor = !!user && user.id === authorId;
+  const isAuthor = !!user?.isSiteOwner && user.id === authorId;
 
   const loadBody = async (versionNum: number) => {
     if (bodies[versionNum]?.status === "ready") return;

@@ -16,7 +16,8 @@ function getLangStyle(language: string) {
 interface WordCardProps {
   word: VocabWord;
   onClick: (word: VocabWord) => void;
-  onDelete: (id: string) => void;
+  /** Only the site's owner can delete; left out for everyone else. */
+  onDelete?: (id: string) => void;
   deleting?: boolean;
 }
 
@@ -28,21 +29,23 @@ export function WordCard({ word, onClick, onDelete, deleting }: WordCardProps) {
       onClick={() => onClick(word)}
       className="group relative p-4 bg-white/5 border border-white/8 rounded-lg cursor-pointer hover:bg-white/8 hover:border-white/15 transition-all"
     >
-      <button
-        onClick={(e) => {
-          e.stopPropagation();
-          if (!deleting) onDelete(word.id);
-        }}
-        disabled={deleting}
-        aria-label={deleting ? "Deleting word" : "Delete word"}
-        className={`absolute top-2 right-2 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity text-xs ${
-          deleting
-            ? "text-gray-400 cursor-not-allowed"
-            : "text-gray-400 hover:text-red-400"
-        }`}
-      >
-        {deleting ? "..." : "\u00d7"}
-      </button>
+      {onDelete && (
+        <button
+          onClick={(e) => {
+            e.stopPropagation();
+            if (!deleting) onDelete(word.id);
+          }}
+          disabled={deleting}
+          aria-label={deleting ? "Deleting word" : "Delete word"}
+          className={`absolute top-2 right-2 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity text-xs ${
+            deleting
+              ? "text-gray-400 cursor-not-allowed"
+              : "text-gray-400 hover:text-red-400"
+          }`}
+        >
+          {deleting ? "..." : "\u00d7"}
+        </button>
+      )}
 
       <div className="flex items-baseline gap-2 mb-1">
         <span className="text-lg font-semibold text-white">{word.word}</span>

@@ -63,7 +63,7 @@ export function EntryActions({ date, authorId }: Props) {
             Append
           </Link>
         )}
-        {isAuthor && (
+        {isAuthor && user?.isSiteOwner && (
           // SHAN-705: the blog is the public journal. This opens a blog draft
           // copied from the entry; nothing is public until it is published.
           <Link

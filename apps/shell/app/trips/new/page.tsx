@@ -6,6 +6,7 @@ import { useTransitionRouter as useRouter } from "@/lib/view-transition";
 import { useAuth } from "@/lib/auth-context";
 import { DuplicateTripError, uploadTripFile, type ExistingTripRef } from "@/lib/api/trips";
 import { LoginButton } from "@/components/login-button";
+import { OwnerOnly } from "@/components/owner-only";
 import { humanizeActionError } from "@/lib/humanize-error";
 
 export default function NewTripPage() {
@@ -89,121 +90,123 @@ export default function NewTripPage() {
   }
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-12">
-      <Link href="/trips" className="text-sm text-gray-400 hover:text-gray-300">← back to trips</Link>
-      <h1 className="mt-3 mb-6 text-2xl font-semibold">Upload a trip</h1>
+    <OwnerOnly message="Only the site's owner can upload trips." backHref="/trips" backLabel="back to trips">
+      <div className="mx-auto max-w-3xl px-4 py-12">
+        <Link href="/trips" className="text-sm text-gray-400 hover:text-gray-300">← back to trips</Link>
+        <h1 className="mt-3 mb-6 text-2xl font-semibold">Upload a trip</h1>
 
-      <label
-        htmlFor="trip-file-input"
-        onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
-        onDragLeave={() => setDragging(false)}
-        onDrop={(e) => {
-          e.preventDefault();
-          setDragging(false);
-          const f = e.dataTransfer.files?.[0];
-          if (f) acceptFile(f);
-        }}
-        className={`flex min-h-[180px] cursor-pointer flex-col items-center justify-center rounded-md border-2 border-dashed p-6 text-center transition-colors focus-within:border-white/40 focus-within:ring-2 focus-within:ring-white/30 ${
-          dragging
-            ? "border-blue-400 bg-blue-500/10"
-            : "border-white/15 bg-black/20 hover:border-white/30 hover:bg-black/30"
-        }`}
-      >
-        <input
-          id="trip-file-input"
-          type="file"
-          accept=".html,.htm,text/html"
-          aria-label="Upload an HTML file"
-          aria-describedby="trip-file-help"
-          onChange={(e) => {
-            const f = e.target.files?.[0];
+        <label
+          htmlFor="trip-file-input"
+          onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
+          onDragLeave={() => setDragging(false)}
+          onDrop={(e) => {
+            e.preventDefault();
+            setDragging(false);
+            const f = e.dataTransfer.files?.[0];
             if (f) acceptFile(f);
           }}
-          className="sr-only"
-        />
-        {file ? (
-          <>
-            <span className="text-sm text-white">{file.name}</span>
-            <span id="trip-file-help" className="mt-1 text-xs text-gray-400">
-              {(file.size / 1024).toFixed(1)} KB · click or press Enter to pick a different file
-            </span>
-          </>
-        ) : (
-          <>
-            <span className="text-sm text-gray-300">Drop an HTML file here, or click to pick one.</span>
-            <span id="trip-file-help" className="mt-1 text-xs text-gray-400">Max 10 MB. Title is extracted from the file automatically.</span>
-          </>
-        )}
-      </label>
-
-      <div className="mt-6">
-        <label htmlFor="title-override" className="mb-1 block text-sm text-gray-400">
-          Title <span className="text-gray-400">(optional — overrides what we extract)</span>
+          className={`flex min-h-[180px] cursor-pointer flex-col items-center justify-center rounded-md border-2 border-dashed p-6 text-center transition-colors focus-within:border-white/40 focus-within:ring-2 focus-within:ring-white/30 ${
+            dragging
+              ? "border-blue-400 bg-blue-500/10"
+              : "border-white/15 bg-black/20 hover:border-white/30 hover:bg-black/30"
+          }`}
+        >
+          <input
+            id="trip-file-input"
+            type="file"
+            accept=".html,.htm,text/html"
+            aria-label="Upload an HTML file"
+            aria-describedby="trip-file-help"
+            onChange={(e) => {
+              const f = e.target.files?.[0];
+              if (f) acceptFile(f);
+            }}
+            className="sr-only"
+          />
+          {file ? (
+            <>
+              <span className="text-sm text-white">{file.name}</span>
+              <span id="trip-file-help" className="mt-1 text-xs text-gray-400">
+                {(file.size / 1024).toFixed(1)} KB · click or press Enter to pick a different file
+              </span>
+            </>
+          ) : (
+            <>
+              <span className="text-sm text-gray-300">Drop an HTML file here, or click to pick one.</span>
+              <span id="trip-file-help" className="mt-1 text-xs text-gray-400">Max 10 MB. Title is extracted from the file automatically.</span>
+            </>
+          )}
         </label>
-        <input
-          id="title-override"
-          type="text"
-          value={titleOverride}
-          onChange={(e) => setTitleOverride(e.target.value)}
-          placeholder="e.g. Tokyo + Kyoto, May 2026"
-          maxLength={200}
-          className="block min-h-11 w-full rounded border border-white/15 bg-black/30 px-3 py-1.5 text-sm text-white/90 focus:border-white/40 focus:outline-none"
-        />
-      </div>
 
-      {error && <p role="alert" className="mt-4 text-sm text-red-400">{error}</p>}
-
-      {duplicate && (
-        <div
-          role="alert"
-          className="mt-4 rounded-md border border-amber-400/30 bg-amber-400/5 p-4 text-sm"
-        >
-          <p className="text-white">You have already uploaded this trip.</p>
-          <p className="mt-1 text-gray-400">
-            It is on the site as{" "}
-            <Link
-              href={`/trips/${duplicate.slug}`}
-              className="text-amber-300 underline underline-offset-2 hover:text-amber-200"
-            >
-              {duplicate.title || duplicate.slug}
-            </Link>
-            . Uploading it again makes a second page with the same content at a different URL.
-          </p>
-          <div className="mt-3 flex flex-col gap-3 sm:flex-row">
-            <Link
-              href={`/trips/${duplicate.slug}`}
-              className="inline-flex min-h-11 items-center justify-center rounded bg-white px-4 text-sm font-medium text-black hover:bg-gray-200"
-            >
-              Open the existing trip
-            </Link>
-            <button
-              type="button"
-              onClick={() => submit(true)}
-              disabled={uploading}
-              className="inline-flex min-h-11 items-center justify-center rounded border border-white/20 px-4 text-sm hover:bg-white/5 disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              {uploading ? "Uploading…" : "Upload anyway"}
-            </button>
-          </div>
+        <div className="mt-6">
+          <label htmlFor="title-override" className="mb-1 block text-sm text-gray-400">
+            Title <span className="text-gray-400">(optional — overrides what we extract)</span>
+          </label>
+          <input
+            id="title-override"
+            type="text"
+            value={titleOverride}
+            onChange={(e) => setTitleOverride(e.target.value)}
+            placeholder="e.g. Tokyo + Kyoto, May 2026"
+            maxLength={200}
+            className="block min-h-11 w-full rounded border border-white/15 bg-black/30 px-3 py-1.5 text-sm text-white/90 focus:border-white/40 focus:outline-none"
+          />
         </div>
-      )}
 
-      <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-        <button
-          type="button"
-          onClick={() => submit()}
-          disabled={!file || uploading}
-          className="inline-flex min-h-11 items-center justify-center rounded bg-white px-4 text-sm font-medium text-black hover:bg-gray-200 disabled:cursor-not-allowed disabled:opacity-50"
-        >
-          {uploading ? "Uploading…" : "Upload"}
-        </button>
-        <Link
-          href="/trips"
-          className="inline-flex min-h-11 items-center justify-center rounded border border-white/20 px-4 text-sm hover:bg-white/5"
-        >
-          Cancel
-        </Link>
+        {error && <p role="alert" className="mt-4 text-sm text-red-400">{error}</p>}
+
+        {duplicate && (
+          <div
+            role="alert"
+            className="mt-4 rounded-md border border-amber-400/30 bg-amber-400/5 p-4 text-sm"
+          >
+            <p className="text-white">You have already uploaded this trip.</p>
+            <p className="mt-1 text-gray-400">
+              It is on the site as{" "}
+              <Link
+                href={`/trips/${duplicate.slug}`}
+                className="text-amber-300 underline underline-offset-2 hover:text-amber-200"
+              >
+                {duplicate.title || duplicate.slug}
+              </Link>
+              . Uploading it again makes a second page with the same content at a different URL.
+            </p>
+            <div className="mt-3 flex flex-col gap-3 sm:flex-row">
+              <Link
+                href={`/trips/${duplicate.slug}`}
+                className="inline-flex min-h-11 items-center justify-center rounded bg-white px-4 text-sm font-medium text-black hover:bg-gray-200"
+              >
+                Open the existing trip
+              </Link>
+              <button
+                type="button"
+                onClick={() => submit(true)}
+                disabled={uploading}
+                className="inline-flex min-h-11 items-center justify-center rounded border border-white/20 px-4 text-sm hover:bg-white/5 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {uploading ? "Uploading…" : "Upload anyway"}
+              </button>
+            </div>
+          </div>
+        )}
+
+        <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+          <button
+            type="button"
+            onClick={() => submit()}
+            disabled={!file || uploading}
+            className="inline-flex min-h-11 items-center justify-center rounded bg-white px-4 text-sm font-medium text-black hover:bg-gray-200 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {uploading ? "Uploading…" : "Upload"}
+          </button>
+          <Link
+            href="/trips"
+            className="inline-flex min-h-11 items-center justify-center rounded border border-white/20 px-4 text-sm hover:bg-white/5"
+          >
+            Cancel
+          </Link>
+        </div>
       </div>
-    </div>
+    </OwnerOnly>
   );
 }

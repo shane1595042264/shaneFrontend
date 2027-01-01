@@ -52,7 +52,9 @@ export function PracticeButton({ itemId, itemName, className }: Props) {
       return;
     }
     if (!existing) {
-      setShowModal(true);
+      // The setup belongs to the card, so only the site's owner can save one.
+      if (user?.isSiteOwner) setShowModal(true);
+      else setError("Not set up for practice yet.");
       setBusy(false);
       return;
     }

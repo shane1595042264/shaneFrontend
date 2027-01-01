@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { deleteTrip } from "@/lib/api/trips";
 import { FocusTrappedDiv } from "@/components/focus-trapped-div";
+import { useSiteOwner } from "@/lib/use-site-owner";
 import { humanizeActionError } from "@/lib/humanize-error";
 
 interface Props {
@@ -11,6 +12,7 @@ interface Props {
 }
 
 export function TripActions({ slug, title }: Props) {
+  const isOwner = useSiteOwner();
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -40,6 +42,8 @@ export function TripActions({ slug, title }: Props) {
     }
   };
 
+  if (!isOwner) return null;
+
   return (
     <>
       <button
@@ -67,7 +71,7 @@ export function TripActions({ slug, title }: Props) {
               Delete {title ? `"${title}"` : `trip ${slug}`}?
             </h3>
             <p className="text-sm text-gray-400 mb-4">
-              This removes the trip permanently. Trips are public — anyone can delete any trip, including you, and the action cannot be undone.
+              This removes the trip permanently. It cannot be undone.
             </p>
             {error && (
               <p role="alert" className="mb-4 text-sm text-red-400">{error}</p>
