@@ -84,8 +84,8 @@ export const DOC_PAGES: DocPage[] = [
     description:
       "JWTs vs personal access tokens, minting, scopes, rate limits, and identifying yourself.",
     body: auth,
-    lastModified: "2027-01-01T00:11:09-06:00",
-    bodyFingerprint: "9ce37c2b",
+    lastModified: "2027-01-01T00:52:33-06:00",
+    bodyFingerprint: "13924820",
   },
   {
     slug: "conventions",
@@ -156,8 +156,8 @@ export const DOC_PAGES: DocPage[] = [
     description:
       "Public trip HTML upload, update, and delete, plus the trip-groups planning surface.",
     body: tripsApi,
-    lastModified: "2027-01-01T00:11:09-06:00",
-    bodyFingerprint: "2138e5a4",
+    lastModified: "2027-01-01T00:52:33-06:00",
+    bodyFingerprint: "6c59c491",
   },
   {
     slug: "knowledge-api",
