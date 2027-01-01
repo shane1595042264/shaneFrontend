@@ -8,7 +8,7 @@ const manifest: ElementConfig = {
   type: "internal",
   route: "/trips",
   status: "live",
-  description: "Travel itineraries — upload an HTML file, get a page.",
+  description: "Travel itineraries, each on its own page.",
 };
 
 export default manifest;

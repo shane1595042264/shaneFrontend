@@ -1,24 +1,24 @@
 const body = `# Trips API
 
-A public HTML pastebin for trip itineraries at /trips. Mounted at \`/api/trips\`. Wire fields are camelCase.
+Public HTML pages for trip itineraries at /trips. Only the site's owner can write here: a signed-in caller who is not the owner, and any PAT of theirs, gets 403 \`{error, code:"site_owner_required"}\`. Mounted at \`/api/trips\`. Wire fields are camelCase.
 
 ## Trips
 
 | Method | Path | Auth | Body | Notes |
 |---|---|---|---|---|
-| POST | / | optional + trips:write (PATs) | JSON \`{html (1..10MB), title?, filename?, force?}\` OR multipart \`file\` (.html, 10MB) + \`title?\` + \`force?\` | 201 \`{trip:{id, slug, title, ...}}\`; authed upload stamps ownerId, anonymous is ownerless. 409 \`duplicate_trip\` when it repeats an existing trip |
+| POST | / | owner; trips:write (PATs) | JSON \`{html (1..10MB), title?, filename?, force?}\` OR multipart \`file\` (.html, 10MB) + \`title?\` + \`force?\` | 201 \`{trip:{id, slug, title, ...}}\`; stamps ownerId. 409 \`duplicate_trip\` when it repeats an existing trip |
 | GET | / | public | \`?limit=1..100&cursor=<opaque, from nextCursor>\` | metadata only, no html |
 | GET | /:slug | public | none | full row including html |
-| PATCH | /:slug | optional + trips:write (PATs) | any of html/title/filename, or multipart | 403 if owned by someone else; anonymous trips are editable by anyone; slug never changes |
-| DELETE | /:slug | optional + trips:write (PATs) | none | 204; same ownership rule |
+| PATCH | /:slug | owner; trips:write (PATs) | any of html/title/filename, or multipart | 403 on a trip that belongs to another account; slug never changes |
+| DELETE | /:slug | owner; trips:write (PATs) | none | 204; same ownership rule |
 
 Gotchas:
 
 - Title precedence on create: body title, then the html \`<title>\` tag, then first h1, then cleaned filename. A body title is trimmed, and an empty or whitespace-only one counts as not sent, so it falls through to the next source on POST and is \`Nothing to update\` (400) on a PATCH that carries nothing else.
 - An itinerary that is empty or only whitespace is a 400 at \`html\` on POST and PATCH, JSON or multipart, so a zero-byte file can neither publish a blank trip nor erase a stored one. The html is stored as sent; only the check trims.
 - A PATCH that sends the html, title and filename the trip already has is a 200 that keeps \`updatedAt\`, so re-uploading an unchanged itinerary does not mark the trip edited.
-- \`trips:write\` only gates PATs; browser JWTs and anonymous callers pass the scope check. The real protection is per-trip ownership.
-- Anonymous means no Authorization header. A PAT that does not resolve (revoked, mistyped) is a 401 \`Invalid or revoked token\` on every write, never a silent anonymous upload: an ownerless trip is editable and deletable by anyone, so falling back would publish your itinerary unprotected. An invalid browser JWT still uploads anonymously.
+- \`trips:write\` only gates PATs; a browser JWT passes the scope check. The owner check applies to both.
+- A signed-out write is a 401. So is a PAT that does not resolve (revoked, mistyped): \`Invalid or revoked token\`.
 - Slug is kebab-cased from the title (max 60 chars) with a random suffix on collision.
 - POST refuses a duplicate with \`409 {error, code:"duplicate_trip", existing:{slug, title, createdAt}}\`. Two uploads are the same trip when their titles match after trimming, collapsing whitespace and lowercasing, or when their HTML is byte-identical (an override title hides the first test but not the second). \`existing\` is the OLDEST match, so it points at the original. Send \`force\` (JSON \`true\`, multipart \`"true"\`/\`"1"\`) to create the copy on purpose. A null or whitespace-only title never matches on the title arm. PATCH is not checked: it edits a row in place and cannot mint a second URL. Uploads are serialized, so two overlapping POSTs of the same file give one 201 and one 409, never a second copy or a 500.
 - No rate limiting on this module. The cursor is the compound keyset form \`<iso-timestamp>_<row-id>\`, not the journal's date cursor. Read \`nextCursor\` off a response and send it back verbatim; do not rebuild it from a row's \`createdAt\`, because the id half is what keeps a tie or a sub-millisecond gap from silently dropping rows. See [Pagination](/docs/conventions#pagination).

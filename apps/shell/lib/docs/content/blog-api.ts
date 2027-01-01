@@ -34,7 +34,9 @@ Neighbours are ordered by \`(published_at, id)\`, and the id breaks ties, so two
 
 Unlike the rest of this endpoint, these two fields do **not** widen for an authenticated caller: neighbours are published posts only, even when the post you asked for is your own draft. Drafts have no place in a chain a stranger can follow.
 
-## Writes (author only)
+## Writes (owner only)
+
+Only the site's owner can write here: a signed-in caller who is not the owner, and any PAT of theirs, gets 403 \`{error, code:"site_owner_required"}\`. Comments and reactions, further down, stay open to every signed-in reader.
 
 All writes require \`entries:write\` and share PAT bucket \`blog-write\` (30/min). JWT browser sessions bypass the limit. Every mutation is author-scoped: a post you did not write is a 403 on edit and revert, and a 404 on delete.
 

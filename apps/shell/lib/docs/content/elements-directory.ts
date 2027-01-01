@@ -60,7 +60,7 @@ const API_FACTS: Record<string, ApiFacts> = {
   mayorly: {
     mount: "/mayorly/download/:file, a redirect to that file in mayorly-app's latest GitHub release",
     auth: "fully public",
-    what: "landing page for Mayorly, the desk timer that pays in coins; downloads for Mac, Windows and its Chrome extension",
+    what: "landing page for Mayorly, the desk timer that pays in coins; downloads for Mac and Windows, and its Chrome extension in the Chrome Web Store",
   },
   courses: {
     mount: "/api/courses",
@@ -69,8 +69,8 @@ const API_FACTS: Record<string, ApiFacts> = {
   },
   trips: {
     mount: "/api/trips",
-    auth: "public reads AND anonymous create",
-    what: "trip itinerary pastebin, see [Trips API](/docs/trips-api)",
+    auth: "public reads; only the site's owner writes",
+    what: "trip itineraries, see [Trips API](/docs/trips-api)",
   },
   knowledge: {
     mount: "/api/knowledge",

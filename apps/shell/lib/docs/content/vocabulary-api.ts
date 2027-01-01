@@ -28,7 +28,7 @@ This module writes the same \`vocab_words\` table as the [Knowledge API](/docs/k
 
 Every write needs scope \`knowledge:write\`. **There is no \`vocabulary:write\`**. Plain CRUD shares PAT bucket \`vocabulary-writes\` (30/min); enrichment gets its own tighter bucket \`vocabulary-enrich\` (10/min) because each call spends an LLM request. Browser JWT sessions bypass both.
 
-Ownership: you may modify only words you created. Legacy rows with no creator (\`createdBy: null\`, predating the column) stay writable by any authed caller. A violation answers **403**, not the 404 that owner-scoped modules like the scoreboard use, so this path does tell you the row exists.
+Only the site's owner can write here: a signed-in caller who is not the owner, and any PAT of theirs, gets 403 \`{error, code:"site_owner_required"}\`. The owner may modify only words they created, plus legacy rows with no creator (\`createdBy: null\`, predating the column). A violation answers **403**, not the 404 that owner-scoped modules like the scoreboard use, so this path does tell you the row exists.
 
 ### Words
 

@@ -156,18 +156,6 @@
 .run b { font-weight: 600; color: var(--ink); }
 .run + .run { margin-top: 28px; }
 .evidence { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 20px 0 64px; }
-.chrome { display: block; padding: 0; background: #202124; font-family: system-ui, sans-serif; font-size: 14px; color: #e8eaed; border-radius: 8px; overflow: hidden; }
-.chromeTop { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; font-size: 20px; border-bottom: 1px solid #3c4043; }
-.chromeDev { display: inline-flex; align-items: center; gap: 10px; font-size: 14px; color: #bdc1c6; }
-.toggle { position: relative; width: 34px; height: 14px; border-radius: 7px; background: #8ab4f8; opacity: 0.6; }
-.toggle::after { content: ""; position: absolute; right: -2px; top: -3px; width: 20px; height: 20px; border-radius: 50%; background: #8ab4f8; }
-.chromeBar { display: flex; gap: 10px; padding: 12px 18px; border-bottom: 1px solid #3c4043; }
-.chromeBtn, .chromeBtnGhost { padding: 7px 14px; border-radius: 4px; border: 1px solid #5f6368; color: #8ab4f8; font-weight: 500; }
-.chromeBtn { outline: 2px solid var(--accent); outline-offset: 2px; }
-.chromeBtnGhost { opacity: 0.7; }
-.chromeCard { display: flex; gap: 14px; align-items: flex-start; margin: 16px 18px 18px; padding: 16px; background: #292a2d; border-radius: 8px; }
-.chromeCard div { display: flex; flex-direction: column; gap: 4px; }
-.chromeCard span { color: #bdc1c6; }
 
 /* FAQ: questions left, the answer large on the right. */
 .faq { display: grid; grid-template-columns: 5fr 1fr 6fr; }

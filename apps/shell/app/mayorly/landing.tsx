@@ -1,8 +1,8 @@
 "use client";
 
 /**
- * /mayorly: the landing page for Mayorly, the desk timer that pays in coins, and where its app and
- * Chrome extension are downloaded. Built from the app's own material: its face (Barlow Condensed),
+ * /mayorly: the landing page for Mayorly, the desk timer that pays in coins, where its app is
+ * downloaded and its Chrome extension is linked in the Chrome Web Store. Built from the app's own material: its face (Barlow Condensed),
  * its colours, the founder's pixel sprites shown at whole scales, and screenshots of the real app
  * running on sample data. The hero is a working piece of the app: a page tomato of one minute that
  * pays a coin, and a couch that spends it. Downloads go through /mayorly/download/<file>, which
@@ -15,6 +15,7 @@ const DL = "/mayorly/download";
 const REPO = "https://github.com/shane1595042264/mayorly-app";
 const TESTFLIGHT = "https://testflight.apple.com/join/zCGbjPGd";
 const PRIVACY = "/mayorly/privacy";
+const STORE = "https://chromewebstore.google.com/detail/mayorly/odkeagbbdjbjjceonjkpdgnhefopilkb";
 /** Mayorly itself, in any browser, at its own address. */
 const OPEN = "https://mayorly.app/app/";
 const ART = "/mayorly";
@@ -223,7 +224,7 @@ function Board() {
 }
 
 const FAQ: { q: string; a: ReactNode }[] = [
-  { q: "What does it cost?", a: <>Nothing. Download it and use it; the code is public on <a href={REPO}>GitHub</a>.</> },
+  { q: "What does it cost?", a: <>The app is free, and some AI features are a paid extra. The code is public on <a href={REPO}>GitHub</a>.</> },
   { q: "Mac or Windows?", a: <>Both, built from one codebase. On a Mac, open the disk image and drag Mayorly to Applications; if macOS says it cannot verify Mayorly, click Open Anyway in System Settings, Privacy &amp; Security. On Windows, run the setup; if SmartScreen warns, choose More info, then Run anyway. Both update themselves.</> },
   { q: "What does the extension do?", a: <>It tells Mayorly when you send ChatGPT, Claude or Gemini a prompt, so the desk can switch to your other task while it thinks. On a stream you put in a rule, it notices a death or an ad break and switches you away, muting the stream. It never reads a prompt or watches your screen. Its tomato in the toolbar sends the founder feedback, with a picture of the tab only if you tick it.</> },
   { q: "Do I need an account?", a: <>No. Sign in with Google only to keep your computers and phone in step; without it, everything stays on this computer.</> },
@@ -337,35 +338,14 @@ export function MayorlyLanding() {
         <div className={styles.column}>
           <h2 id="mayorly-extension" className={styles.h2}>The Chrome extension</h2>
           <p className={styles.run}>
-            <b>First, download it.</b> It is one small folder, the same on a Mac and on Windows, and it does nothing until Mayorly is running on the same computer.
+            <b>First, add it to Chrome.</b> It is the same on a Mac and on Windows, and it does nothing until Mayorly is running on the same computer.
           </p>
           <div className={`${styles.evidence} ${styles.reveal}`}>
-            <a className={`${styles.btn} ${styles.btnPrimary}`} href={`${DL}/extension`}>Download the extension</a>
-            <span className={styles.small}>mayorly-chrome-extension.zip, from the latest release. Unzip it anywhere you will keep it.</span>
+            <a className={`${styles.btn} ${styles.btnPrimary}`} href={STORE}>Get it from the Chrome Web Store</a>
+            <span className={styles.small}>Chrome keeps it up to date.</span>
           </div>
           <p className={styles.run}>
-            <b>Then, load it in Chrome.</b> Open <code>chrome://extensions</code>, turn on Developer mode at the top right, choose Load unpacked, and pick the <code>mayorly-chrome-extension</code> folder.
-          </p>
-          <div className={`${styles.evidence} ${styles.chrome} ${styles.reveal}`} data-ui>
-            <div className={styles.chromeTop}>
-              <span>Extensions</span>
-              <span className={styles.chromeDev}>Developer mode <span className={styles.toggle} aria-hidden /></span>
-            </div>
-            <div className={styles.chromeBar}>
-              <span className={styles.chromeBtn}>Load unpacked</span>
-              <span className={styles.chromeBtnGhost}>Pack extension</span>
-              <span className={styles.chromeBtnGhost}>Update</span>
-            </div>
-            <div className={styles.chromeCard}>
-              <Sprite name="icon.tomato" w={16} h={16} scale={2} alt="" />
-              <div>
-                <b>Mayorly 1.13.0</b>
-                <span>Lets the Mayorly desk timer switch your task while an AI chat answers, or when a stream you watch shows a death or an ad break.</span>
-              </div>
-            </div>
-          </div>
-          <p className={styles.run}>
-            <b>From then on, it pairs by itself.</b> Each time Chrome starts it, it asks the Mayorly app on this computer for its key. Only an extension can ask; a web page cannot. If you already run Mayorly, it has written the same folder to <code>~/.mayorly/chrome-extension</code>, and you may load that one instead.
+            <b>From then on, it pairs by itself.</b> Each time Chrome starts it, it asks the Mayorly app on this computer for its key. Only an extension can ask; a web page cannot.
           </p>
           <p className={styles.run}>
             <b>To turn it to use,</b> open Settings in Mayorly, then Auto switch: an AI prompt switches your task, and a stream rule watches the stream you name for a death or an ad break.

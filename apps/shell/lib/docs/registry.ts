@@ -120,8 +120,8 @@ export const DOC_PAGES: DocPage[] = [
     description:
       "The public blog: slug-keyed posts, versioned titles and bodies, drafts, tags, and revert.",
     body: blogApi,
-    lastModified: "2026-12-03T03:05:00-06:00",
-    bodyFingerprint: "fb3e94ca",
+    lastModified: "2026-12-31T22:20:00-06:00",
+    bodyFingerprint: "6a78bd42",
   },
   {
     slug: "images-api",
@@ -147,8 +147,8 @@ export const DOC_PAGES: DocPage[] = [
     description:
       "The IRL game scoreboard: games, players, live matches, scoring, and the game-icons search.",
     body: scoreboardApi,
-    lastModified: "2026-12-03T15:40:00-06:00",
-    bodyFingerprint: "33c4a4cb",
+    lastModified: "2026-12-31T22:20:00-06:00",
+    bodyFingerprint: "e1efe4e2",
   },
   {
     slug: "trips-api",
@@ -156,8 +156,8 @@ export const DOC_PAGES: DocPage[] = [
     description:
       "Public trip HTML upload, update, and delete, plus the trip-groups planning surface.",
     body: tripsApi,
-    lastModified: "2026-12-09T21:10:00-06:00",
-    bodyFingerprint: "83b3483d",
+    lastModified: "2026-12-31T22:20:00-06:00",
+    bodyFingerprint: "bf9defbb",
   },
   {
     slug: "knowledge-api",
@@ -165,8 +165,8 @@ export const DOC_PAGES: DocPage[] = [
     description:
       "Free-text note ingest with AI classification, plus knowledge entries, vocabulary, and comments.",
     body: knowledgeApi,
-    lastModified: "2026-12-19T18:03:00-06:00",
-    bodyFingerprint: "058d3ee0",
+    lastModified: "2026-12-31T22:20:00-06:00",
+    bodyFingerprint: "5faae31b",
   },
   {
     slug: "ai-api",
@@ -183,8 +183,8 @@ export const DOC_PAGES: DocPage[] = [
     description:
       "The word list and its typed connection graph: filters, enrichment, ownership rules, and how it differs from the Knowledge API.",
     body: vocabularyApi,
-    lastModified: "2026-12-02T21:10:00-06:00",
-    bodyFingerprint: "3799148c",
+    lastModified: "2026-12-31T22:20:00-06:00",
+    bodyFingerprint: "b2cadab8",
   },
   {
     slug: "training-plans-api",
@@ -219,8 +219,8 @@ export const DOC_PAGES: DocPage[] = [
     description:
       "Every element on the periodic table with its route, backend mount, and auth model.",
     body: elementsDirectory,
-    lastModified: "2026-12-17T18:45:00-06:00",
-    bodyFingerprint: "ca3759ef",
+    lastModified: "2026-12-31T22:20:00-06:00",
+    bodyFingerprint: "96485edd",
   },
 ];
 

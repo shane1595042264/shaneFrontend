@@ -8,7 +8,7 @@ const manifest: ElementConfig = {
   type: "internal",
   route: "/mayorly",
   status: "live",
-  description: "A pixel tomato in the corner of your screen times your work and pays a coin for every tomato. Download the app and its Chrome extension.",
+  description: "A pixel tomato in the corner of your screen times your work and pays a coin for every tomato. Download the app and get its Chrome extension.",
 };
 
 export default manifest;
