@@ -112,11 +112,11 @@ export interface ProfileLink {
  * This is the single source of truth for two surfaces that must agree: the
  * links rendered in the Portfolio footer, and the `sameAs` array of the Person
  * JSON-LD in app/page.tsx. They were separate hand-written lists until this
- * ticket, and the visible page named none of the four profiles the structured
+ * ticket, and the visible page named none of the profiles the structured
  * data claimed — an identity assertion with no href behind it.
  *
  * Why it belongs here rather than being read out of lib/element-registry.ts,
- * which also has these four as external tiles: the registry is the table's
+ * which also has most of these as external tiles: the registry is the table's
  * inventory and answers "what tiles exist", so its entries carry table-shaped
  * data (symbol, category, status) and its URLs are whatever a tile should open.
  * Its Bilibili URL, for instance, carries a `?spm_id_from=` referrer token that
@@ -152,5 +152,11 @@ export const PROFILE_LINKS: ProfileLink[] = [
     label: "Bilibili",
     host: "bilibili.com",
     url: "https://space.bilibili.com/453338854",
+  },
+  {
+    id: "instagram",
+    label: "Instagram",
+    host: "instagram.com",
+    url: "https://www.instagram.com/douvleplus/",
   },
 ];

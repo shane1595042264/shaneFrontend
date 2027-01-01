@@ -193,7 +193,7 @@ export function PortfolioView({
           style={riseDelay(0.3)}
         >
           {/*
-            SHAN-521: the four profiles the Person JSON-LD on this route declares
+            SHAN-521: the profiles the Person JSON-LD on this route declares
             in `sameAs`, read from the same const app/page.tsx uses, so the two
             can never disagree. Real anchors: these leave the site.
           */}
