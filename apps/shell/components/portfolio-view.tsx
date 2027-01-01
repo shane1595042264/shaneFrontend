@@ -1,6 +1,14 @@
 "use client";
 
-import { useEffect, useState, type CSSProperties } from "react";
+import { useRef } from "react";
+import {
+  DanceCharts,
+  DanceCode,
+  DanceFigure,
+  DanceJoints,
+  useDance,
+} from "@/components/dance-figure";
+import type { DanceReadout } from "@/lib/dance-readout";
 import {
   FEATURED_PROJECTS,
   PORTFOLIO_HERO,
@@ -9,151 +17,118 @@ import {
   RESERVED_SLOTS,
 } from "@/lib/portfolio";
 
-/**
- * How long to leave `.portfolio-rise` on the tree before dropping it.
- *
- * The longest entrance is the footer: a 0.3s delay plus a 0.7s rise. The extra
- * 200ms is slack, so a slow frame cannot strip the class out from under an
- * animation still in flight and snap the element to its end state.
- */
-const ENTRANCE_SETTLED_MS = 1200;
+const REEL_URL = "https://www.instagram.com/reel/DdxYaQfB7HY/";
+const INSTAGRAM_URL = PROFILE_LINKS.find((profile) => profile.id === "instagram")?.url;
 
-/**
- * The stagger offset for one entrance, as the custom property
- * `.portfolio-rise` reads its `animation-delay` from.
- */
-function riseDelay(seconds: number): CSSProperties {
-  return { "--portfolio-rise-delay": `${seconds}s` } as CSSProperties;
-}
+const GUTTER = "px-5 sm:px-8 md:px-12";
+const TEXT_LINK =
+  "text-white underline decoration-white/40 underline-offset-4 transition-colors duration-300 hover:decoration-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60";
 
 /**
  * The Portfolio view of the homepage (SHAN-517): what a signed-out visitor
- * lands on.
+ * lands on. Shane dancing as a figure of light, with a readout of true numbers
+ * around it (components/dance-figure.tsx says where the look comes from).
  *
- * SHAN-558 restyled it for the site-wide redesign: layered ("double bezel")
- * cards lit from inside by the pointer (the `.spot` class in app/globals.css),
- * a breathing live dot, and a two-tone headline. The atmosphere is the
- * site-wide aura (app/globals.css), CSS and transform-only. The two
- * framer-motion glows that used to drift here are gone; a local glow inside
- * this overflow-hidden container showed its clipped edge as a hard line.
+ * The view is black, white and grey: no card, no rounded corner, no shadow, and
+ * brightness alone says what matters. `data-mono` on the wrapper in
+ * components/home-view.tsx takes the colour out of everything around it, and
+ * app/globals.css holds those rules.
  *
  * Two constraints carried over unchanged, both measured:
- *  - SHAN-549: nothing above the fold fades in from opacity 0. The entrance is
- *    the transform-only `.portfolio-rise`, so the hero text is legible, and
+ *  - SHAN-549: nothing fades in from opacity 0, so the hero is legible, and
  *    LCP-eligible, on the first frame.
- *  - Every muted tone is text-gray-400 or lighter (lib/contrast-guard.ts).
+ *  - Every muted tone is text-gray-400 or lighter (lib/contrast-guard.ts), and
+ *    no text is smaller than 12px.
  */
 export function PortfolioView({
   /**
    * False while the Table view is showing. This subtree stays mounted then
-   * (components/home-view.tsx explains why) inside a `display: none` parent,
-   * which already stops its CSS animations; the flag is surfaced as a data
-   * attribute for anything that wants to key off it.
+   * (components/home-view.tsx explains why), and the dance stops.
    */
   active,
+  dance,
   onShowTable,
 }: {
   active: boolean;
+  dance: DanceReadout;
   onShowTable: () => void;
 }) {
-  /*
-    The entrance is a one-shot, and this is what keeps it one. Taking an
-    element out of `display: none` restarts its animations, so without this
-    the whole Portfolio would rise again every time the visitor toggled back
-    from the table. The first client render still carries the class, matching
-    the server HTML.
-  */
-  const [entranceDone, setEntranceDone] = useState(false);
-  useEffect(() => {
-    const timer = setTimeout(() => setEntranceDone(true), ENTRANCE_SETTLED_MS);
-    return () => clearTimeout(timer);
-  }, []);
-  const rise = entranceDone ? "" : "portfolio-rise";
+  const root = useRef<HTMLDivElement>(null);
+  useDance(root, active, dance);
 
   return (
-    <div
-      data-active={active ? "true" : "false"}
-      className="relative w-full overflow-hidden px-5 pb-20 pt-16 sm:px-8 sm:pt-24 md:px-12"
-    >
-      <div className="relative mx-auto flex max-w-3xl flex-col gap-16 sm:gap-20">
-        <header className={`flex flex-col gap-5 ${rise}`}>
-          <span className="flex items-center gap-2.5 font-mono text-xs text-gray-400">
-            <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-teal-400" />
-            {PORTFOLIO_HERO.eyebrow}
-          </span>
+    <div ref={root} className="relative w-full overflow-hidden pb-20">
+      <DanceFigure dance={dance} />
+
+      <div className={`grid gap-x-12 gap-y-5 pt-4 lg:grid-cols-[1fr_22rem] ${GUTTER}`}>
+        <div className="font-mono text-[13px] leading-5 text-gray-300 lg:order-2 lg:pt-1">
+          <p>
+            That&apos;s me dancing. A program tracked the video and drew the
+            dots. When the dots fly apart, that&apos;s the program.
+          </p>
+          <p className="mt-2 flex flex-wrap gap-x-6 gap-y-2">
+            <a href={REEL_URL} target="_blank" rel="noopener noreferrer" className={TEXT_LINK}>
+              Watch the reel
+            </a>
+            <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className={TEXT_LINK}>
+              @douvleplus
+            </a>
+          </p>
+        </div>
+
+        <header className="flex flex-col gap-3">
+          <p className="font-mono text-xs text-gray-400">{PORTFOLIO_HERO.eyebrow}</p>
           {/*
             The line break is data, not layout (SHAN-519): app/opengraph-image.tsx
             renders the same two lines so the share card breaks where the page
             does. The second line is the quieter tone of the pair.
           */}
-          <h1 className="text-[2.1rem] font-semibold leading-[1.04] tracking-[-0.045em] text-white sm:text-6xl">
+          <h1 className="font-mono text-[1.5rem] font-medium leading-[1.15] tracking-[-0.05em] text-white sm:text-4xl lg:text-5xl">
             {PORTFOLIO_HERO.headline[0]}
             <br />
             <span className="text-gray-400">{PORTFOLIO_HERO.headline[1]}</span>
           </h1>
-          <p className="max-w-xl text-[15px] leading-relaxed text-gray-400 sm:text-lg">
+          <p className="max-w-2xl font-mono text-sm leading-relaxed text-gray-300">
             {PORTFOLIO_HERO.blurb}
           </p>
         </header>
+      </div>
 
-        <section aria-labelledby="featured-work" className="flex flex-col gap-5">
-          <div className="flex items-center gap-4">
-            <h2 id="featured-work" className="shrink-0 font-mono text-xs text-gray-400">
-              {PORTFOLIO_HERO.sectionLabel}
-            </h2>
-            <span aria-hidden="true" className="h-px grow bg-gradient-to-r from-white/10 to-transparent" />
-          </div>
+      <div className={`mt-16 grid gap-x-16 gap-y-16 lg:grid-cols-[1fr_22rem] ${GUTTER}`}>
+        <section aria-labelledby="featured-work" className="font-mono">
+          <h2 id="featured-work" className="pb-3 text-xs text-gray-400">
+            {PORTFOLIO_HERO.sectionLabel}
+          </h2>
 
           {FEATURED_PROJECTS.map((project, index) => (
             <a
               key={project.id}
-              style={riseDelay(0.12 + index * 0.08)}
               href={project.url}
               target="_blank"
               rel="noopener noreferrer"
               aria-label={`${project.name}: ${project.tagline} Opens ${project.host} in a new tab.`}
-              className={`spot group/project block rounded-[1.75rem] border border-white/[0.08] bg-white/[0.015] p-1.5 transition-[border-color,translate] duration-500 hover:-translate-y-0.5 hover:border-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-300/50 ${rise}`}
+              className="group/project grid grid-cols-[2.25rem_1fr] border-t border-white/30 py-6 transition-colors duration-300 hover:border-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
             >
-              <div className="relative flex flex-col gap-5 rounded-[calc(1.75rem-0.375rem)] bg-gray-950/70 p-6 shadow-[inset_0_1px_0_rgb(255_255_255/0.05)] sm:p-8">
+              <span aria-hidden="true" className="text-xs leading-9 text-gray-400">
+                {portfolioSlotLabel(index)}
+              </span>
+              <div className="flex min-w-0 flex-col gap-4">
                 <div className="flex items-baseline justify-between gap-4">
-                  <span aria-hidden="true" className="font-mono text-xs text-gray-400">
-                    {portfolioSlotLabel(index)}
-                  </span>
-                  <span className="flex items-center gap-2 font-mono text-xs text-gray-400">
-                    <span aria-hidden="true" className="live-dot h-1.5 w-1.5 rounded-full bg-teal-400" />
+                  <span className="text-3xl font-medium tracking-[-0.05em] text-white">{project.name}</span>
+                  <span className="flex items-center gap-2 text-xs text-gray-300">
+                    <span aria-hidden="true" className="h-1.5 w-1.5 bg-white" />
                     live
                   </span>
                 </div>
-
-                <div className="flex flex-col gap-1.5">
-                  <span className="text-3xl font-semibold tracking-[-0.04em] text-white sm:text-4xl">
-                    {project.name}
-                  </span>
-                  <span className="font-mono text-xs text-gray-400">{project.host}</span>
-                </div>
-
-                <p className="max-w-2xl text-base leading-relaxed text-gray-200 sm:text-lg">
-                  {project.tagline}
-                </p>
-                <p className="max-w-2xl text-sm leading-relaxed text-gray-400">{project.blurb}</p>
-
-                <div className="mt-1 flex flex-wrap items-center gap-2">
+                <span className="-mt-3 text-xs text-gray-400">{project.host}</span>
+                <p className="max-w-xl text-base leading-relaxed text-white">{project.tagline}</p>
+                <p className="max-w-xl text-sm leading-relaxed text-gray-400">{project.blurb}</p>
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-3 text-xs text-gray-400">
                   {project.tags.map((tag) => (
-                    <span
-                      key={tag}
-                      className="rounded-md border border-white/[0.08] bg-white/[0.02] px-2 py-0.5 font-mono text-[11px] text-gray-400"
-                    >
-                      {tag}
-                    </span>
+                    <span key={tag}>{tag}</span>
                   ))}
-                  <span className="ml-auto inline-flex items-center gap-2.5 rounded-full border border-white/10 py-1 pl-4 pr-1 text-sm text-gray-200 transition-colors duration-500 group-hover/project:border-white/20 group-hover/project:text-white">
-                    Open {project.host}
-                    <span
-                      aria-hidden="true"
-                      className="grid h-7 w-7 place-items-center rounded-full bg-white/[0.07] transition-transform duration-500 group-hover/project:-translate-y-px group-hover/project:translate-x-0.5"
-                    >
-                      &#8599;
-                    </span>
+                  <span className="text-sm text-white underline decoration-white/40 underline-offset-4 transition-colors duration-300 group-hover/project:decoration-white sm:ml-auto">
+                    Open {project.host} &#8599;
                   </span>
                 </div>
               </div>
@@ -163,35 +138,37 @@ export function PortfolioView({
           {/*
             Reserved slots. A list with no open end reads like the entire
             portfolio; these say it is a selection. Decoration only: aria-hidden,
-            not focusable, no link. Full-width rows because the list is derived
-            and its length changes with the project count (SHAN-544).
+            not focusable, no link (SHAN-544).
           */}
-          {RESERVED_SLOTS.length > 0 && (
-            <div aria-hidden="true" className="flex flex-col gap-4">
-              {RESERVED_SLOTS.map((slot) => (
-                <div
-                  key={slot}
-                  className="group/slot flex items-center justify-between rounded-[1.75rem] border border-dashed border-white/[0.08] px-7 py-6 transition-colors duration-500 hover:border-white/15"
-                >
-                  <span className="font-mono text-xs text-gray-400">{slot}</span>
-                  <span className="flex gap-1.5">
-                    {[0, 1, 2].map((dot) => (
-                      <span
-                        key={dot}
-                        className="h-1 w-1 rounded-full bg-white/20 transition-colors duration-500 group-hover/slot:bg-teal-300/60"
-                      />
-                    ))}
-                  </span>
-                </div>
-              ))}
+          {RESERVED_SLOTS.map((slot) => (
+            <div
+              key={slot}
+              aria-hidden="true"
+              className="flex items-center justify-between border-t border-dashed border-white/20 py-5"
+            >
+              <span className="text-xs text-gray-400">{slot}</span>
+              <span className="flex gap-1.5">
+                {[0, 1, 2].map((dot) => (
+                  <span key={dot} className="h-1 w-1 bg-white/30" />
+                ))}
+              </span>
             </div>
-          )}
+          ))}
         </section>
 
-        <footer
-          className={`flex flex-col gap-6 border-t border-white/[0.08] pt-8 ${rise}`}
-          style={riseDelay(0.3)}
-        >
+        <div className="flex flex-col gap-10">
+          <DanceCharts dance={dance} />
+          {/* On a wide screen this is the narrow column at the far left of the figure. */}
+          <DanceJoints dance={dance} className="lg:absolute lg:left-12 lg:top-2" />
+        </div>
+      </div>
+
+      <div className={`mt-16 ${GUTTER}`}>
+        <DanceCode dance={dance} />
+      </div>
+
+      <footer className={`mt-16 font-mono ${GUTTER}`}>
+        <div className="flex flex-col gap-8 border-t border-white/20 pt-8 lg:flex-row lg:justify-between">
           {/*
             SHAN-521: the profiles the Person JSON-LD on this route declares
             in `sameAs`, read from the same const app/page.tsx uses, so the two
@@ -206,7 +183,7 @@ export function PortfolioView({
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={`${profile.label}: opens ${profile.host} in a new tab.`}
-                    className="rounded text-sm text-gray-400 underline-offset-4 transition-colors duration-300 hover:text-white hover:underline focus-visible:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
+                    className="text-sm text-gray-300 underline-offset-4 transition-colors duration-300 hover:text-white hover:underline focus-visible:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
                   >
                     {profile.label}
                   </a>
@@ -215,8 +192,8 @@ export function PortfolioView({
             </ul>
           </nav>
 
-          <div className="flex flex-col gap-3">
-            <p className="text-sm text-gray-400">
+          <div className="flex max-w-md flex-col gap-4">
+            <p className="text-sm leading-relaxed text-gray-400">
               The rest of it is filed as a periodic table. Journals, trackers,
               half-finished tools, a few links out.
             </p>
@@ -227,19 +204,13 @@ export function PortfolioView({
             <button
               type="button"
               onClick={onShowTable}
-              className="group/table inline-flex w-fit items-center gap-3 rounded-full border border-white/10 bg-white/[0.02] py-1 pl-5 pr-1 text-sm text-gray-200 transition-colors duration-300 hover:border-white/25 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
+              className="w-fit border border-white/40 px-4 py-2.5 text-sm text-white transition-colors duration-300 hover:border-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
             >
-              Open the periodic table
-              <span
-                aria-hidden="true"
-                className="grid h-8 w-8 place-items-center rounded-full bg-white/[0.07] transition-transform duration-300 group-hover/table:translate-x-0.5"
-              >
-                &#8594;
-              </span>
+              Open the periodic table <span aria-hidden="true">&#8594;</span>
             </button>
           </div>
-        </footer>
-      </div>
+        </div>
+      </footer>
     </div>
   );
 }

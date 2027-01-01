@@ -6,6 +6,7 @@ import type { ElementConfig } from "@shane/types";
 import { PeriodicTable } from "./periodic-table";
 import { PortfolioView } from "./portfolio-view";
 import { useAuth } from "@/lib/auth-context";
+import type { DanceReadout } from "@/lib/dance-readout";
 import { withViewTransition } from "@/lib/view-transition";
 
 /**
@@ -40,7 +41,17 @@ function readStoredMode(): HomeMode | null {
   }
 }
 
-export function HomeView({ elements }: { elements: ElementConfig[] }) {
+/**
+ * `/?view=portfolio` opens the Portfolio view for anyone, signed in or not and
+ * whatever this browser remembers. It is an address to hand round, so opening
+ * it is not a choice and nothing is stored.
+ */
+function readAskedMode(): HomeMode | null {
+  const asked = new URLSearchParams(window.location.search).get("view");
+  return isHomeMode(asked) ? asked : null;
+}
+
+export function HomeView({ elements, dance }: { elements: ElementConfig[]; dance: DanceReadout }) {
   const { user, loading: authLoading } = useAuth();
   const [mode, setMode] = useState<HomeMode>(SSR_MODE);
 
@@ -66,7 +77,7 @@ export function HomeView({ elements }: { elements: ElementConfig[] }) {
   useEffect(() => {
     if (settled.current) return;
 
-    const stored = readStoredMode();
+    const stored = readAskedMode() ?? readStoredMode();
     if (stored) {
       settled.current = true;
       setMode(stored);
@@ -163,7 +174,11 @@ export function HomeView({ elements }: { elements: ElementConfig[] }) {
   );
 
   return (
-    <div className="flex w-full flex-col items-center">
+    // data-mono takes the colour out of the whole screen (app/globals.css).
+    <div
+      data-mono={mode === "portfolio" ? "" : undefined}
+      className="flex w-full flex-col items-center"
+    >
       <div className="mx-auto flex w-full max-w-[1100px] justify-end px-5 pt-5 sm:px-8">
         <div
           role="group"
@@ -208,6 +223,7 @@ export function HomeView({ elements }: { elements: ElementConfig[] }) {
       <div className={mode === "portfolio" ? "w-full" : "hidden"}>
         <PortfolioView
           active={mode === "portfolio"}
+          dance={dance}
           onShowTable={showTableFromPortfolio}
         />
       </div>
