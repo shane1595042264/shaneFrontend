@@ -158,3 +158,6 @@ export const PRIVATE_NAV_LINKS: NavLink[] = [
   { href: "/journal", label: "Journal" },
   { href: "/rng-capitalist", label: "RNG" },
 ];
+
+/** Only for the site's owner. PRIVATE_NAV_LINKS show to anyone signed in. */
+export const OWNER_NAV_LINKS: NavLink[] = [{ href: "/jays-room", label: "Jay's room" }];

@@ -11,6 +11,7 @@ import { assertCursorDocsUseCompoundShape } from "./lib/docs/cursor-doc-guard";
 import { assertHeadingsNameThemselves } from "./lib/heading-name-guard";
 import { assertTransitionNavigation } from "./lib/transition-link-guard";
 import { assertErrorBoundariesAreSafe } from "./lib/error-boundary-guard";
+import { assertPrivateFrame } from "./lib/private-frame-guard";
 
 // SHAN-497: fail the build if an auth-gated page is missing from
 // CRAWLER_DISALLOW, which would leak it into robots.txt and sitemap.xml as a
@@ -120,6 +121,10 @@ assertTransitionNavigation(
 // re-throws a Server Component error from the cached payload. Same
 // build-time-only execution story.
 assertErrorBoundariesAreSafe(path.join(process.cwd(), "app"));
+
+// Fail the build if the frame on the owner's private page is loosened, or the
+// page is named in a list every visitor is sent.
+assertPrivateFrame(process.cwd());
 
 const nextConfig: NextConfig = {
   transpilePackages: ["@shane/ui", "@shane/types"],

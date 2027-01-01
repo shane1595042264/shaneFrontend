@@ -19,6 +19,7 @@ import vocabularyApi from "./content/vocabulary-api";
 import trainingPlansApi from "./content/training-plans-api";
 import humorApi from "./content/humor-api";
 import wheelsApi from "./content/wheels-api";
+import jaysRoomApi from "./content/jays-room-api";
 import elementsDirectory from "./content/elements-directory";
 
 export interface DocPage {
@@ -212,6 +213,14 @@ export const DOC_PAGES: DocPage[] = [
     body: wheelsApi,
     lastModified: "2026-12-13T03:30:00-06:00",
     bodyFingerprint: "311898ec",
+  },
+  {
+    slug: "jays-room-api",
+    title: "Jay's room API",
+    description: "A private page for the site's owner: reading, checking and replacing its one document.",
+    body: jaysRoomApi,
+    lastModified: "2027-01-01T11:30:00-06:00",
+    bodyFingerprint: "d8508b47",
   },
   {
     slug: "elements-directory",

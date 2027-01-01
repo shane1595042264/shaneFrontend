@@ -1,12 +1,14 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { flushSync } from "react-dom";
 import type { ElementConfig } from "@shane/types";
 import { PeriodicTable } from "./periodic-table";
 import { PortfolioView } from "./portfolio-view";
 import { useAuth } from "@/lib/auth-context";
+import { OWNER_ELEMENTS } from "@/lib/owner-elements";
+import { useSiteOwner } from "@/lib/use-site-owner";
 import { withViewTransition } from "@/lib/view-transition";
 
 /**
@@ -67,6 +69,10 @@ function readAskedMode(): HomeMode | null {
 
 export function HomeView({ elements }: { elements: ElementConfig[] }) {
   const { user, loading: authLoading } = useAuth();
+  // The owner's own tiles go last, so each takes a slot nothing else wanted.
+  // The same array between renders: the table loads its layout again for a new one.
+  const owner = useSiteOwner();
+  const tiles = useMemo(() => (owner ? [...elements, ...OWNER_ELEMENTS] : elements), [owner, elements]);
   const [mode, setMode] = useState<HomeMode>(SSR_MODE);
   /** The table comes first: nothing goes behind it until it is up. */
   const [tableUp, setTableUp] = useState(false);
@@ -278,7 +284,7 @@ export function HomeView({ elements }: { elements: ElementConfig[] }) {
           </p>
         </div>
         <PeriodicTable
-          elements={elements}
+          elements={tiles}
           onShown={showBackdrop}
           backdrop={mode === "table" && tableUp ? <DanceBackdrop /> : null}
         />

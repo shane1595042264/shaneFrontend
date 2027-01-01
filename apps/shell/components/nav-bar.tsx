@@ -11,6 +11,7 @@ import { UserMenu } from "@/components/user-menu";
 import { LoginButton, LoginButtonPlaceholder } from "@/components/login-button";
 import {
   HOME_LINK,
+  OWNER_NAV_LINKS,
   PRIVATE_NAV_LINKS,
   publicNavLinks,
   type NavLink,
@@ -74,7 +75,7 @@ export function NavBar() {
   */
   const showPrivate = hydrated && !loading && Boolean(user);
   const navLinks = showPrivate
-    ? [...PUBLIC_LINKS, ...PRIVATE_NAV_LINKS]
+    ? [...PUBLIC_LINKS, ...PRIVATE_NAV_LINKS, ...(user?.isSiteOwner ? OWNER_NAV_LINKS : [])]
     : PUBLIC_LINKS;
 
   function isActive(href: string, exact?: boolean) {
@@ -150,7 +151,8 @@ export function NavBar() {
             <Link
               key={link.href}
               href={link.href}
-              className={linkClass(link.href, link.exact)}
+              // Under 1280px the row is full without the owner's own link.
+              className={`${linkClass(link.href, link.exact)} ${OWNER_NAV_LINKS.includes(link) ? "max-xl:hidden" : ""}`}
               aria-current={isActive(link.href, link.exact) ? "page" : undefined}
             >
               {isActive(link.href, link.exact) && (
