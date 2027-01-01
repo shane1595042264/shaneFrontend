@@ -72,7 +72,18 @@ Routes that run a language model, Plaid or a photo search are limited per accoun
 | trip-photo-search | 30 / 300 | trip group itinerary save, approve, photo fill |
 | rng-capitalist-evaluate / -plaid | 10 / 50, 10 / 200 | rng evaluate / budget |
 
-On top of that, every account except the site owner's shares one daily allowance, counted in calls to the paid services rather than requests: 100 to Groq, 8 to Gemini, 20 photo searches and 2 bank reads, reset at 00:00 UTC. Once it is used up these routes answer 429 until the next day; recite and exam answers are still graded, by similarity instead of a model.
+On top of that, every account except the site owner's shares one daily allowance, reset at 00:00 UTC. It is counted in calls to the paid services rather than requests, and for the two model services in tokens as well, whichever runs out first: Groq 100 calls or 100,000 tokens, Gemini 8 calls or 80,000 tokens, plus 20 photo searches and 2 bank reads. Each call is charged the most it could use, so long ones can spend Groq's tokens in about 20 calls.
+
+Once it is used up, until the next day:
+
+- Trip consolidate, course reclassify and the \`/api/rng\` routes that need a paid call answer 429. A refused reclassify leaves the course as it was.
+- Creating a course from a URL still works, with plain details (category \`other\`, difficulty \`intermediate\`, no description or tags) for anything you did not send.
+- Recite and exam answers are still graded, by similarity instead of a model.
+- Saving or approving a trip itinerary still works, without new photos. \`unsplash-fill\` answers 502 when it could add none.
+
+## Storage
+
+Everything accounts other than the site owner's store, in every module, shares 200 MB, and one account can hold at most 100 MB of it. Past either, any \`POST\`, \`PUT\` or \`PATCH\` that could store something answers 507; reading and deleting keep working, and deleting gives the space back. A write needs about 0.5 MB more room than its body. For those accounts a request body is at most 1 MB, or 6 MB for a file upload (413).
 
 RNG Capitalist bank linking (\`POST /api/rng/plaid/link-token\` and \`/plaid/exchange\`) is for the site's owner only, from a browser: anyone else gets 403 with \`code: "site_owner_required"\`, and any PAT gets 403 \`Bank linking requires a browser session, not a PAT\`. The rest of \`/api/rng\` (evaluate, budget, history, bans) takes \`entries:write\`, like tea entries and skincare, since \`/budget\` returns the live bank balance; without it they answer 403 \`Token missing required scope: entries:write\`.
 

@@ -84,8 +84,8 @@ export const DOC_PAGES: DocPage[] = [
     description:
       "JWTs vs personal access tokens, minting, scopes, rate limits, and identifying yourself.",
     body: auth,
-    lastModified: "2027-01-01T00:52:33-06:00",
-    bodyFingerprint: "13924820",
+    lastModified: "2027-01-01T01:38:15-06:00",
+    bodyFingerprint: "0bc6b097",
   },
   {
     slug: "conventions",
@@ -138,8 +138,8 @@ export const DOC_PAGES: DocPage[] = [
     description:
       "The course catalog: AI classification on create, covers, star ratings, comments, lessons, recite steps, exams, the recall check and certificates.",
     body: coursesApi,
-    lastModified: "2027-01-01T00:11:09-06:00",
-    bodyFingerprint: "54e1e51c",
+    lastModified: "2027-01-01T01:38:15-06:00",
+    bodyFingerprint: "70d34f99",
   },
   {
     slug: "scoreboard-api",
@@ -156,8 +156,8 @@ export const DOC_PAGES: DocPage[] = [
     description:
       "Public trip HTML upload, update, and delete, plus the trip-groups planning surface.",
     body: tripsApi,
-    lastModified: "2027-01-01T00:52:33-06:00",
-    bodyFingerprint: "6c59c491",
+    lastModified: "2027-01-01T01:38:15-06:00",
+    bodyFingerprint: "058213c9",
   },
   {
     slug: "knowledge-api",
