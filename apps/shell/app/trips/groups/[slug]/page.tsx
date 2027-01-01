@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useCallback, type FormEvent } from "react";
 import Link from "@/components/transition-link";
-import { useParams } from "next/navigation";
+import { useParams, useSearchParams } from "next/navigation";
 import { AuthGate } from "@/components/auth-gate";
 import { useAuth } from "@/lib/auth-context";
 import { RelativeTime } from "@/lib/format-time";
@@ -44,13 +44,14 @@ import { InlineErrorState } from "@/components/inline-error-state";
 import { LoadError } from "@/components/load-error";
 import { humanizeActionError, humanizeError } from "@/lib/humanize-error";
 
-function InviteLinkBox({ slug }: { slug: string }) {
-  const [url, setUrl] = useState(`https://shanejli.com/trips/groups/${slug}`);
+function InviteLinkBox({ slug, inviteCode }: { slug: string; inviteCode?: string }) {
+  const path = `/trips/groups/${slug}${inviteCode ? `?invite=${inviteCode}` : ""}`;
+  const [url, setUrl] = useState(`https://shanejli.com${path}`);
   const [feedback, setFeedback] = useState<"copied" | "error" | null>(null);
 
   useEffect(() => {
-    setUrl(`${window.location.origin}/trips/groups/${slug}`);
-  }, [slug]);
+    setUrl(`${window.location.origin}${path}`);
+  }, [path]);
 
   async function handleCopy() {
     try {
@@ -398,6 +399,8 @@ export default function GroupDetailPage() {
 function GroupDetail() {
   const params = useParams<{ slug: string }>();
   const slug = params?.slug;
+  // Present when this page was opened from an invite link.
+  const inviteCode = useSearchParams().get("invite");
   const { user } = useAuth();
   const [detail, setDetail] = useState<TripGroupDetail | null>(null);
   const [loading, setLoading] = useState(true);
@@ -725,7 +728,7 @@ function GroupDetail() {
     setJoining(true);
     setJoinError(null);
     try {
-      await joinGroup(slug);
+      await joinGroup(slug, inviteCode);
       await refetch();
     } catch (err) {
       setJoinError(humanizeActionError(err, "Could not join the group. Try again."));
@@ -747,20 +750,23 @@ function GroupDetail() {
         <Link href="/trips/groups" className="text-sm text-gray-400 hover:text-gray-300">← back to groups</Link>
         <h1 className="mt-3 mb-3 text-2xl font-semibold">Not a member yet</h1>
         <p className="mb-4 text-sm text-gray-400">
-          You haven't joined this group. Join to see members and ideas.
+          {inviteCode
+            ? "You've been invited to this group. Join to see its members and ideas."
+            : "This group is private. Ask a member to send you its invite link."}
         </p>
-        <div className="mb-4">
-          <InviteLinkBox slug={slug} />
-        </div>
-        {joinError && <p role="alert" className="mb-3 text-sm text-red-400">{joinError}</p>}
-        <button
-          type="button"
-          onClick={handleJoin}
-          disabled={joining}
-          className="inline-flex min-h-11 items-center justify-center rounded bg-blue-500/90 px-4 text-sm font-medium text-white hover:bg-blue-500 disabled:opacity-50"
-        >
-          {joining ? "Joining…" : `Join "${slug}"`}
-        </button>
+        {inviteCode && (
+          <>
+            {joinError && <p role="alert" className="mb-3 text-sm text-red-400">{joinError}</p>}
+            <button
+              type="button"
+              onClick={handleJoin}
+              disabled={joining}
+              className="inline-flex min-h-11 items-center justify-center rounded bg-blue-500/90 px-4 text-sm font-medium text-white hover:bg-blue-500 disabled:opacity-50"
+            >
+              {joining ? "Joining…" : `Join "${slug}"`}
+            </button>
+          </>
+        )}
       </div>
     );
   }
@@ -837,7 +843,7 @@ function GroupDetail() {
       </header>
 
       <CollapsibleSection id="invite" title="Invite link">
-        <InviteLinkBox slug={detail.slug} />
+        <InviteLinkBox slug={detail.slug} inviteCode={detail.inviteCode} />
       </CollapsibleSection>
 
       <CollapsibleSection

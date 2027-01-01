@@ -17,9 +17,9 @@ Only the site's owner can write here: a signed-in caller who is not the owner, a
 - \`text\` trimmed 1..5000. \`source\` is a string (becomes \`{app}\`) or an object with app/book/author/location/rawContext.
 - Single: 201 \`{entries:[entry]}\`. Batch (1..50): 201 all-ok, **207** \`{entries, failures:[{index, text, error}]}\` on partial failure, **502** when every note failed or the LLM chain is exhausted (retryable).
 - Caller-supplied source fields beat classifier-extracted ones. No cross-request dedup by design; within one batch, duplicate (word, language) pairs are silently dropped.
-- Rate: 30/min single, 5/min batch (separate buckets).
+- Rate: 30/min single, 5/min batch (separate buckets), counted per account, browser sessions included. See [paid calls](/docs/auth#paid-calls).
 
-Every other write here is rate limited per PAT as well (browser sessions bypass; 429 with \`Retry-After: 60\`): entry create, edit, delete and bulk-delete plus connection create and delete share one 30/min bucket, \`POST /entries/:id/enrich\` has its own 10/min bucket because each call runs the model, and comment create, edit and delete have their own 30/min bucket.
+Every other write here is rate limited per PAT as well (browser sessions bypass; 429 with \`Retry-After: 60\`): entry create, edit, delete and bulk-delete plus connection create and delete share one 30/min bucket, \`POST /entries/:id/enrich\` has its own 10/min bucket, which counts browser sessions too because each call runs the model, and comment create, edit and delete have their own 30/min bucket.
 
 ## Entries
 

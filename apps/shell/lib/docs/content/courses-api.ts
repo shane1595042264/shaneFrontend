@@ -26,7 +26,7 @@ The course catalog at /courses. Mounted at \`/api/courses\`. A course is a linke
 
 ## Writes
 
-All writes share PAT bucket \`courses-write\` (60/min). Course mutations are owner-scoped (404 for non-owners); ratings and comments are open to any signed-in user.
+All writes share PAT bucket \`courses-write\` (60/min). Those that can run a model also have a limit per account that counts browser sessions: see [paid calls](/docs/auth#paid-calls). Course mutations are owner-scoped (404 for non-owners); ratings and comments are open to any signed-in user.
 
 | Method | Path | Scope | Body | Notes |
 |---|---|---|---|---|

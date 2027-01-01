@@ -99,7 +99,7 @@ If you call the API directly (a PAT plus curl against the Railway origin), \`If-
 
 ## Rate limits
 
-Per-PAT rolling 60 second buckets (JWT browser sessions bypass); see the bucket table in [Auth and Tokens](/docs/auth). 429 responses carry \`Retry-After\`.
+Per-PAT rolling 60 second buckets (JWT browser sessions bypass, except on [paid calls](/docs/auth#paid-calls), which are counted per account); see the bucket table in [Auth and Tokens](/docs/auth). 429 responses carry \`Retry-After\`.
 
 ## CORS
 

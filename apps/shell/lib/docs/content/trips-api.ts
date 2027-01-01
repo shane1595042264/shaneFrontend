@@ -25,7 +25,7 @@ Gotchas:
 
 ## Trip Groups (\`/api/trip-groups\`)
 
-Group trip planning. Everything requires a browser session, except raw photo bytes which are public. There is no PAT scope for this module: any PAT, whatever its scopes, gets 403 \`{"error":"Trip groups requires a browser session, not a PAT"}\`, reads included. Membership is join-by-slug: \`POST /:slug/join\`.
+Group trip planning. Everything requires a browser session, except raw photo bytes which are public. There is no PAT scope for this module: any PAT, whatever its scopes, gets 403 \`{"error":"Trip groups requires a browser session, not a PAT"}\`, reads included. Joining takes the group's invite code: \`POST /:slug/join\` \`{inviteCode}\`, 403 without it. Only members see the code (\`inviteCode\` on the group), and the invite link on the group's page carries it.
 
 Highlights (all under \`/api/trip-groups/:slug\` unless noted):
 

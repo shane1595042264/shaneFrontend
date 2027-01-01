@@ -4,7 +4,7 @@ One bearer header, two credential kinds. The backend branches on the \`pat_\` pr
 
 ## Credential kinds
 
-- **Session JWT**: minted by Google OAuth in the browser (sign in at shanejli.com). Full power: bypasses all scope checks and all per-minute rate limits.
+- **Session JWT**: minted by Google OAuth in the browser (sign in at shanejli.com). Full power: bypasses all scope checks, and every rate limit except those on [paid calls](#paid-calls).
 - **Personal access token (PAT)**: \`pat_\` + 32 random bytes base64url. Scoped and rate limited. This is what agents should use.
 
 Send either as \`Authorization: Bearer <token>\`.
@@ -47,15 +47,32 @@ A PAT without the required scope gets 403 \`Token missing required scope: <scope
 | skincare-write | 60 | skincare writes |
 | wheels-write | 60 | spin wheel writes |
 | humor-write | 60 | humor writes |
-| knowledge-notes-single / -batch | 30 / 5 | note ingest |
 | knowledge-entries-write | 30 | knowledge entry create, edit, delete, bulk-delete; connection create, delete |
-| knowledge-enrich | 10 | knowledge entry enrich (one LLM call each) |
 | knowledge-comments-write | 30 | knowledge comments |
-| vocabulary-writes / vocabulary-enrich | 30 / 10 | vocabulary writes / enrich |
+| vocabulary-writes | 30 | vocabulary writes |
 | practice-* | 30 (sync and vocab reviews 120) | practice writes |
-| rng-capitalist-evaluate / -plaid | 10 / 10 | rng evaluate / budget |
 
-RNG Capitalist bank linking (\`POST /api/rng/plaid/link-token\` and \`/plaid/exchange\`) needs a session JWT: any PAT gets 403 \`Bank linking requires a browser session, not a PAT\`. The rest of \`/api/rng\` (evaluate, budget, history, bans) takes \`entries:write\`, like tea entries and skincare, since \`/budget\` returns the live bank balance; without it they answer 403 \`Token missing required scope: entries:write\`.
+### Paid calls
+
+Routes that run a language model, Plaid or a photo search are limited per account, not per token: all of an account's tokens and browser sessions share one count. 429 with \`Retry-After\` when the minute or the day is used up.
+
+| Bucket | Per minute / per day | Covers |
+|---|---|---|
+| knowledge-notes-single / -batch | 30 / 500, 5 / 50 | note ingest |
+| card-create-ai | 30 / 500 | knowledge entry create, vocabulary word create |
+| knowledge-enrich, vocabulary-enrich | 10 / 200 each | enrich |
+| knowledge-recite-attempts | 60 / 1000 | recite and dance |
+| notes-to-cards | 30 / 500 | reader notes and journal comments |
+| courses-classify | 10 / 50 | course create and reclassify |
+| courses-lessons | 60 / 500 | saving a course's lessons |
+| courses-review | 5 / 30 | submitting a course for review |
+| courses-recite | 60 / 500 | recite steps |
+| courses-exam | 10 / 30 | exams and the recall check |
+| trip-consolidate | 5 / 30 | trip group consolidate |
+| trip-photo-search | 30 / 300 | trip group itinerary save, approve, photo fill |
+| rng-capitalist-evaluate / -plaid | 10 / 50, 10 / 200 | rng evaluate / budget |
+
+RNG Capitalist bank linking (\`POST /api/rng/plaid/link-token\` and \`/plaid/exchange\`) is for the site's owner only, from a browser: anyone else gets 403 with \`code: "site_owner_required"\`, and any PAT gets 403 \`Bank linking requires a browser session, not a PAT\`. The rest of \`/api/rng\` (evaluate, budget, history, bans) takes \`entries:write\`, like tea entries and skincare, since \`/budget\` returns the live bank balance; without it they answer 403 \`Token missing required scope: entries:write\`.
 
 The loans ledger (\`/api/loans\`, Who Owes Me) is browser-session only, reads included: any PAT gets 403 \`Loans requires a browser session, not a PAT\`.
 

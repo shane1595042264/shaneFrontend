@@ -13,28 +13,17 @@ import {
   type TripGroupSummary,
 } from "@/lib/api/trip-groups";
 
-// Accept either a bare slug ("tokyo-2026") or the full invite URL that
-// /trips/groups/[slug]'s InviteLinkBox tells users to share.
-function parseGroupSlug(raw: string): string | null {
-  const trimmed = raw.trim();
-  if (!trimmed) return null;
-  const isAbsolute = /^https?:\/\//i.test(trimmed);
-  const isRootRelative = trimmed.startsWith("/");
+// Reads the invite link that a member copies from the group's page. The name
+// in the link is not enough on its own: the code is what lets someone in.
+function parseInviteLink(raw: string): { slug: string; inviteCode: string } | null {
   try {
-    const url = new URL(trimmed, "https://shanejli.com");
-    const match = url.pathname.match(/^\/trips\/groups\/([^/]+)\/?$/i);
-    if (match) {
-      try {
-        return decodeURIComponent(match[1]).toLowerCase();
-      } catch {
-        return match[1].toLowerCase();
-      }
-    }
-    if (isAbsolute || isRootRelative) return null;
+    const url = new URL(raw.trim(), "https://shanejli.com");
+    const slug = url.pathname.match(/^\/trips\/groups\/([a-z0-9-]+)\/?$/i)?.[1];
+    const inviteCode = url.searchParams.get("invite");
+    return slug && inviteCode ? { slug: slug.toLowerCase(), inviteCode } : null;
   } catch {
-    if (isAbsolute || isRootRelative) return null;
+    return null;
   }
-  return trimmed.toLowerCase();
 }
 
 export default function GroupsIndexPage() {
@@ -50,7 +39,7 @@ function GroupsIndex() {
   const [groups, setGroups] = useState<TripGroupSummary[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [joinSlug, setJoinSlug] = useState("");
+  const [joinLink, setJoinLink] = useState("");
   const [joining, setJoining] = useState(false);
   const [joinError, setJoinError] = useState<string | null>(null);
 
@@ -67,15 +56,15 @@ function GroupsIndex() {
 
   async function handleJoin(e: FormEvent) {
     e.preventDefault();
-    const slug = parseGroupSlug(joinSlug);
-    if (!slug) {
-      setJoinError("Enter a group slug like tokyo-2026, or paste the invite link.");
+    const invite = parseInviteLink(joinLink);
+    if (!invite) {
+      setJoinError("Paste the whole invite link. Any member can copy it from the group's page.");
       return;
     }
     setJoining(true);
     setJoinError(null);
     try {
-      const result = await joinGroup(slug);
+      const result = await joinGroup(invite.slug, invite.inviteCode);
       router.push(`/trips/groups/${result.group.slug}`);
     } catch (err) {
       setJoinError(humanizeActionError(err, "Could not join the group. Try again."));
@@ -106,16 +95,15 @@ function GroupsIndex() {
         <h2 className="mb-2 text-sm font-medium text-gray-300">Join an existing group</h2>
         <form onSubmit={handleJoin} className="flex flex-col gap-2 sm:flex-row">
           <input
-            value={joinSlug}
-            onChange={(e) => setJoinSlug(e.target.value)}
-            aria-label="Group slug to join"
-            placeholder="group-slug (e.g. tokyo-2026)"
-            maxLength={80}
+            value={joinLink}
+            onChange={(e) => setJoinLink(e.target.value)}
+            aria-label="Invite link"
+            placeholder="Paste the invite link"
             className="block min-h-11 flex-1 rounded border border-white/15 bg-black/30 px-3 py-1.5 text-sm text-white/90 focus:border-white/40 focus:outline-none"
           />
           <button
             type="submit"
-            disabled={!joinSlug.trim() || joining}
+            disabled={!joinLink.trim() || joining}
             className="inline-flex min-h-11 items-center justify-center rounded bg-blue-500/90 px-4 text-sm font-medium text-white hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {joining ? "Joining…" : "Join"}
@@ -131,7 +119,7 @@ function GroupsIndex() {
         <LoadError message={error} onRetry={load} />
       ) : groups.length === 0 ? (
         <p className="text-sm text-muted-foreground">
-          No groups yet. <Link href="/trips/groups/new" className="underline">Create your first one</Link> or join with a slug above.
+          No groups yet. <Link href="/trips/groups/new" className="underline">Create your first one</Link> or join with an invite link above.
         </p>
       ) : (
         <ul className="grid gap-3 sm:grid-cols-2">

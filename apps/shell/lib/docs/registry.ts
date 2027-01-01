@@ -84,8 +84,8 @@ export const DOC_PAGES: DocPage[] = [
     description:
       "JWTs vs personal access tokens, minting, scopes, rate limits, and identifying yourself.",
     body: auth,
-    lastModified: "2026-12-13T08:25:00-06:00",
-    bodyFingerprint: "3d1ade52",
+    lastModified: "2027-01-01T00:11:09-06:00",
+    bodyFingerprint: "9ce37c2b",
   },
   {
     slug: "conventions",
@@ -93,8 +93,8 @@ export const DOC_PAGES: DocPage[] = [
     description:
       "Error shape, validation, pagination cursors, ETag conditional GET, If-Match concurrency, and wire-format rules shared by every module.",
     body: conventions,
-    lastModified: "2026-10-20T03:06:27-05:00",
-    bodyFingerprint: "c3a2c4de",
+    lastModified: "2027-01-01T00:11:09-06:00",
+    bodyFingerprint: "b2ba49b1",
   },
   {
     slug: "mcp",
@@ -138,8 +138,8 @@ export const DOC_PAGES: DocPage[] = [
     description:
       "The course catalog: AI classification on create, covers, star ratings, comments, lessons, recite steps, exams, the recall check and certificates.",
     body: coursesApi,
-    lastModified: "2026-12-31T23:32:53-06:00",
-    bodyFingerprint: "ef64b745",
+    lastModified: "2027-01-01T00:11:09-06:00",
+    bodyFingerprint: "54e1e51c",
   },
   {
     slug: "scoreboard-api",
@@ -156,8 +156,8 @@ export const DOC_PAGES: DocPage[] = [
     description:
       "Public trip HTML upload, update, and delete, plus the trip-groups planning surface.",
     body: tripsApi,
-    lastModified: "2026-12-31T22:20:00-06:00",
-    bodyFingerprint: "bf9defbb",
+    lastModified: "2027-01-01T00:11:09-06:00",
+    bodyFingerprint: "2138e5a4",
   },
   {
     slug: "knowledge-api",
@@ -165,8 +165,8 @@ export const DOC_PAGES: DocPage[] = [
     description:
       "Free-text note ingest with AI classification, plus knowledge entries, vocabulary, and comments.",
     body: knowledgeApi,
-    lastModified: "2026-12-31T23:32:53-06:00",
-    bodyFingerprint: "393908c6",
+    lastModified: "2027-01-01T00:11:09-06:00",
+    bodyFingerprint: "d022bd40",
   },
   {
     slug: "ai-api",
@@ -183,8 +183,8 @@ export const DOC_PAGES: DocPage[] = [
     description:
       "The word list and its typed connection graph: filters, enrichment, ownership rules, and how it differs from the Knowledge API.",
     body: vocabularyApi,
-    lastModified: "2026-12-31T22:20:00-06:00",
-    bodyFingerprint: "b2cadab8",
+    lastModified: "2027-01-01T00:11:09-06:00",
+    bodyFingerprint: "876c7303",
   },
   {
     slug: "training-plans-api",

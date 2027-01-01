@@ -64,6 +64,8 @@ export interface TripGroupDetail {
   title: string;
   ownerId: string;
   isOwner: boolean;
+  /** Goes in the invite link. */
+  inviteCode?: string;
   createdAt: string;
   updatedAt: string;
   itinerary: TripItinerary | null;
@@ -108,14 +110,16 @@ export async function getGroupDetail(slug: string): Promise<TripGroupDetail> {
   return (await res.json()).group;
 }
 
-export async function joinGroup(slug: string): Promise<{
+/** `inviteCode` comes from the group's invite link; only members are shown it. */
+export async function joinGroup(slug: string, inviteCode: string | null): Promise<{
   joined: boolean;
   alreadyMember: boolean;
   group: { id: string; slug: string; title: string };
 }> {
   const res = await fetch(`${API_URL}/api/trip-groups/${slug}/join`, {
     method: "POST",
-    headers: getAuthHeaders(),
+    headers: { "Content-Type": "application/json", ...getAuthHeaders() },
+    body: JSON.stringify(inviteCode ? { inviteCode } : {}),
   });
   if (!res.ok) await unwrap(res);
   return res.json();

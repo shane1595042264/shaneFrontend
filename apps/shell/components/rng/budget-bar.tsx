@@ -5,6 +5,7 @@ import { usePlaidLink } from "react-plaid-link";
 import type { BudgetInfo } from "@/lib/rng-api";
 import { createPlaidLinkToken, exchangePlaidToken } from "@/lib/rng-api";
 import { LoadError } from "@/components/load-error";
+import { useSiteOwner } from "@/lib/use-site-owner";
 import { humanizeError } from "@/lib/humanize-error";
 
 function formatMoney(n: number | null): string {
@@ -88,6 +89,8 @@ interface BudgetBarProps {
 
 export function BudgetBar({ budget, error, onRetry, onRefresh, onManualOverride }: BudgetBarProps) {
   const [editing, setEditing] = useState(false);
+  // Only the site's owner can link a bank; everyone else types the numbers in.
+  const isOwner = useSiteOwner();
   const [manualBalance, setManualBalance] = useState("");
   const [manualSpend, setManualSpend] = useState("");
 
@@ -112,10 +115,10 @@ export function BudgetBar({ budget, error, onRetry, onRefresh, onManualOverride 
   if (budget && !budget.connected && !editing) {
     return (
       <div className="bg-white/5 rounded-lg p-6 text-center space-y-3">
-        <p className="text-gray-400">Connect your bank or enter manually</p>
+        <p className="text-gray-400">{isOwner ? "Connect your bank or enter manually" : "Enter your balance to get a budget"}</p>
         {error && <LoadError message={error} onRetry={onRetry} />}
         <div className="flex items-center justify-center gap-3">
-          <PlaidConnectButton onConnected={() => onRefresh?.()} />
+          {isOwner && <PlaidConnectButton onConnected={() => onRefresh?.()} />}
           <button
             onClick={() => setEditing(true)}
             className="px-4 py-2 border border-white/20 text-gray-300 rounded-md hover:bg-white/10 text-sm"

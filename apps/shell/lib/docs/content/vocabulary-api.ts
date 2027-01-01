@@ -26,7 +26,7 @@ This module writes the same \`vocab_words\` table as the [Knowledge API](/docs/k
 
 ## Writes
 
-Every write needs scope \`knowledge:write\`. **There is no \`vocabulary:write\`**. Plain CRUD shares PAT bucket \`vocabulary-writes\` (30/min); enrichment gets its own tighter bucket \`vocabulary-enrich\` (10/min) because each call spends an LLM request. Browser JWT sessions bypass both.
+Every write needs scope \`knowledge:write\`. **There is no \`vocabulary:write\`**. Plain CRUD shares PAT bucket \`vocabulary-writes\` (30/min); enrichment gets its own tighter bucket \`vocabulary-enrich\` (10/min) because each call spends an LLM request. Browser sessions bypass the first but not enrichment, and adding a word, which can run the model, is also counted per account: see [paid calls](/docs/auth#paid-calls).
 
 Only the site's owner can write here: a signed-in caller who is not the owner, and any PAT of theirs, gets 403 \`{error, code:"site_owner_required"}\`. The owner may modify only words they created, plus legacy rows with no creator (\`createdBy: null\`, predating the column). A violation answers **403**, not the 404 that owner-scoped modules like the scoreboard use, so this path does tell you the row exists.
 
