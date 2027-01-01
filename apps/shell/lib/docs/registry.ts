@@ -75,8 +75,8 @@ export const DOC_PAGES: DocPage[] = [
     description:
       "What shanejli.com is, the architecture, base URLs, and how to discover the rest of these docs.",
     body: overview,
-    lastModified: "2026-11-17T12:00:00-06:00",
-    bodyFingerprint: "b2474232",
+    lastModified: "2027-01-01T10:00:00-06:00",
+    bodyFingerprint: "43f14531",
   },
   {
     slug: "auth",

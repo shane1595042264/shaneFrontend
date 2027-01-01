@@ -27,6 +27,10 @@ import { isNetworkError } from "@/lib/humanize-error";
 
 interface PeriodicTableProps {
   elements: ElementConfig[];
+  /** Called once the arrangement is settled and the grid starts to show. */
+  onShown?: () => void;
+  /** Something to draw behind the grid, positioned against the grid's own box. */
+  backdrop?: React.ReactNode;
 }
 
 const CELL_BY_POSITION = new Map<string, ChemicalElement>(
@@ -90,7 +94,7 @@ function moveApp(map: SlotMap, appId: string, sourceAtomic: number, targetAtomic
   return next;
 }
 
-export function PeriodicTable({ elements }: PeriodicTableProps) {
+export function PeriodicTable({ elements, onShown, backdrop }: PeriodicTableProps) {
   // Rearranging persists through an auth-only PUT, so only offer the drag to
   // signed-in visitors. Otherwise the save 401s and the toast reads as a broken
   // site rather than "you aren't signed in".
@@ -186,6 +190,10 @@ export function PeriodicTable({ elements }: PeriodicTableProps) {
     const timer = setTimeout(() => setSlotsResolved(true), 2000);
     return () => clearTimeout(timer);
   }, [slotsResolved]);
+
+  useEffect(() => {
+    if (slotsResolved) onShown?.();
+  }, [slotsResolved, onShown]);
 
   const appToSlot = new Map<string, number>();
   for (const [atomic, appId] of Object.entries(slotMap)) {
@@ -551,6 +559,7 @@ export function PeriodicTable({ elements }: PeriodicTableProps) {
       {/* The scroll-edge gradients are positioned against the grid only, so the
           search bar above them never sits under a fade on mobile. */}
       <div className="relative">
+        {backdrop}
         {canScrollLeft && (
           <div className="absolute left-0 top-0 bottom-0 w-8 bg-gradient-to-r from-black/60 to-transparent z-10 pointer-events-none md:hidden" />
         )}

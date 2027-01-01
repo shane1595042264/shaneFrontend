@@ -1,12 +1,18 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import { flushSync } from "react-dom";
 import type { ElementConfig } from "@shane/types";
 import { PeriodicTable } from "./periodic-table";
 import { PortfolioView } from "./portfolio-view";
 import { useAuth } from "@/lib/auth-context";
 import { withViewTransition } from "@/lib/view-transition";
+
+/** The figure behind the table. Its code is asked for only when it is shown. */
+const DanceBackdrop = dynamic(() => import("./dance-backdrop").then((m) => m.DanceBackdrop), {
+  ssr: false,
+});
 
 /**
  * The homepage's two faces (SHAN-517).
@@ -40,9 +46,22 @@ function readStoredMode(): HomeMode | null {
   }
 }
 
+/**
+ * `/?view=table` and `/?view=portfolio` open that view for anyone, signed in or
+ * not and whatever this browser remembers. They are addresses to hand round, so
+ * opening one is not a choice and nothing is stored.
+ */
+function readAskedMode(): HomeMode | null {
+  const asked = new URLSearchParams(window.location.search).get("view");
+  return isHomeMode(asked) ? asked : null;
+}
+
 export function HomeView({ elements }: { elements: ElementConfig[] }) {
   const { user, loading: authLoading } = useAuth();
   const [mode, setMode] = useState<HomeMode>(SSR_MODE);
+  /** The table comes first: nothing goes behind it until it is up. */
+  const [tableUp, setTableUp] = useState(false);
+  const showBackdrop = useCallback(() => setTableUp(true), []);
 
   /**
    * True once the opening view has been decided — by a stored preference, by
@@ -66,7 +85,7 @@ export function HomeView({ elements }: { elements: ElementConfig[] }) {
   useEffect(() => {
     if (settled.current) return;
 
-    const stored = readStoredMode();
+    const stored = readAskedMode() ?? readStoredMode();
     if (stored) {
       settled.current = true;
       setMode(stored);
@@ -249,7 +268,11 @@ export function HomeView({ elements }: { elements: ElementConfig[] }) {
             Navigate the elements of Shane&apos;s digital world.
           </p>
         </div>
-        <PeriodicTable elements={elements} />
+        <PeriodicTable
+          elements={elements}
+          onShown={showBackdrop}
+          backdrop={mode === "table" && tableUp ? <DanceBackdrop /> : null}
+        />
       </div>
     </div>
   );

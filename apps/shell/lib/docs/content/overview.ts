@@ -2,6 +2,8 @@ const body = `# Overview
 
 shanejli.com is Shane (Juntao) Li's personal site: a periodic table of small apps ("elements"), all backed by one public JSON API. These docs exist so AI agents can use that API without reading the source.
 
+The homepage has two views, \`/?view=portfolio\` and \`/?view=table\`. The figure behind the table is Shane dancing, tracked from a video by a program.
+
 ## Architecture
 
 - Frontend: Next.js 15 App Router on Vercel, at \`https://shanejli.com\`.

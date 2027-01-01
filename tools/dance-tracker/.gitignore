@@ -1,0 +1,6 @@
+# Only these three files belong here. A video, a model, check pictures or an
+# output folder put in this directory is never committed.
+/*
+!/.gitignore
+!/README.md
+!/track.py
