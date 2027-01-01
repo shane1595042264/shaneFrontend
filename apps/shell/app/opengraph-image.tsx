@@ -32,8 +32,17 @@ export const alt =
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-/** Black, white and grey, like the Portfolio view: this is the page's white. */
-const WHITE = "#f4f4f4";
+/**
+ * The Portfolio view's two atmosphere washes, at the same hues and roughly the
+ * same placement. Stronger here than the 10% the page uses: a card is looked
+ * at as a ~500px thumbnail in a feed, where a wash that subtle disappears.
+ */
+const BACKGROUND_WASH =
+  "radial-gradient(circle at 12% 8%, rgba(147,51,234,0.24) 0%, transparent 55%), " +
+  "radial-gradient(circle at 92% 88%, rgba(20,184,166,0.18) 0%, transparent 55%)";
+
+/** teal-400, the same dot the live project cards wear on the page. */
+const LIVE = "#2dd4bf";
 
 /**
  * Blurb metrics. Separate consts because the box needs an explicit height and
@@ -82,8 +91,9 @@ export default async function Image() {
           height: "100%",
           display: "flex",
           flexDirection: "column",
-          background: "#07080a",
-          color: "#f4f4f4",
+          background: "#0a0a0a",
+          backgroundImage: BACKGROUND_WASH,
+          color: "#fafafa",
           fontFamily: "sans-serif",
           padding: 52,
         }}
@@ -94,7 +104,7 @@ export default async function Image() {
             fontSize: 21,
             letterSpacing: 8,
             textTransform: "uppercase",
-            color: "#a3a3a3",
+            color: "#a1a1aa",
           }}
         >
           {PORTFOLIO_HERO.eyebrow}
@@ -113,7 +123,7 @@ export default async function Image() {
             fontWeight: 600,
             letterSpacing: -2,
             lineHeight: 1.12,
-            color: "#f4f4f4",
+            color: "#ffffff",
           }}
         >
           {PORTFOLIO_HERO.headline.map((line) => (
@@ -144,7 +154,7 @@ export default async function Image() {
             lineHeight: BLURB_LINE_HEIGHT,
             width: BLURB_WIDTH,
             height: BLURB_LINES * BLURB_FONT_SIZE * BLURB_LINE_HEIGHT + 8,
-            color: "#a3a3a3",
+            color: "#9ca3af",
           }}
         >
           {PORTFOLIO_HERO.blurb}
@@ -171,7 +181,7 @@ export default async function Image() {
               fontSize: 18,
               letterSpacing: 6,
               textTransform: "uppercase",
-              color: "#a3a3a3",
+              color: "#9ca3af",
             }}
           >
             {PORTFOLIO_HERO.sectionLabel}
@@ -195,6 +205,7 @@ export default async function Image() {
                 flexDirection: "column",
                 gap: 8,
                 border: "1px solid rgba(255,255,255,0.14)",
+                borderRadius: 16,
                 background: "rgba(255,255,255,0.03)",
                 padding: "14px 22px",
               }}
@@ -205,7 +216,7 @@ export default async function Image() {
                   alignItems: "center",
                   gap: 12,
                   fontSize: 18,
-                  color: "#a3a3a3",
+                  color: "#9ca3af",
                 }}
               >
                 <div style={{ display: "flex", letterSpacing: 3 }}>
@@ -216,7 +227,8 @@ export default async function Image() {
                     display: "flex",
                     width: 6,
                     height: 6,
-                    background: WHITE,
+                    borderRadius: 3,
+                    background: LIVE,
                   }}
                 />
                 <div style={{ display: "flex" }}>{project.host}</div>
@@ -227,7 +239,7 @@ export default async function Image() {
                   fontSize: 30,
                   fontWeight: 600,
                   letterSpacing: -1,
-                  color: "#f4f4f4",
+                  color: "#ffffff",
                 }}
               >
                 {project.name}
@@ -243,12 +255,13 @@ export default async function Image() {
                 flexDirection: "column",
                 justifyContent: "space-between",
                 border: "1px dashed rgba(255,255,255,0.14)",
+                borderRadius: 16,
                 padding: "14px 22px",
                 minWidth: 150,
               }}
             >
               <div
-                style={{ display: "flex", fontSize: 18, letterSpacing: 3, color: "#a3a3a3" }}
+                style={{ display: "flex", fontSize: 18, letterSpacing: 3, color: "#6b7280" }}
               >
                 {slot}
               </div>
@@ -260,6 +273,7 @@ export default async function Image() {
                       display: "flex",
                       width: 5,
                       height: 5,
+                      borderRadius: 3,
                       background: "rgba(255,255,255,0.25)",
                     }}
                   />
@@ -281,10 +295,10 @@ export default async function Image() {
             justifyContent: "space-between",
             alignItems: "center",
             fontSize: 22,
-            color: "#a3a3a3",
+            color: "#a1a1aa",
           }}
         >
-          <div style={{ display: "flex", letterSpacing: 1, color: WHITE }}>
+          <div style={{ display: "flex", letterSpacing: 1, color: LIVE }}>
             shanejli.com
           </div>
           <div style={{ display: "flex" }}>

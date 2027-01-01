@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { allElements } from "@/lib/element-registry";
-import { readDance } from "@/lib/dance-readout";
 import { PROFILE_LINKS } from "@/lib/portfolio";
 import { HomeView } from "@/components/home-view";
 
@@ -124,7 +123,7 @@ export default function HomePage() {
         the table's internal links moved in there with it, so this route stays
         a plain server component and keeps its canonical and JSON-LD.
       */}
-      <HomeView elements={allElements} dance={readDance()} />
+      <HomeView elements={allElements} />
     </>
   );
 }
