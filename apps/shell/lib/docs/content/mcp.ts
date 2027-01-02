@@ -50,7 +50,7 @@ Every tool carries MCP annotations: the read tools are \`readOnlyHint: true\`, \
 
 - A tool returns the route's JSON response body as text.
 - A non-2xx answer is a tool error (\`isError: true\`) whose text starts with \`HTTP <status>\`, followed by the usual \`{error, details?}\` body.
-- Arguments are checked against the tool's \`inputSchema\` before anything is sent. A bad call is a tool error listing each problem (\`arguments.date: does not match ...\`), so the model can correct it.
+- Arguments are checked against the tool's \`inputSchema\` before anything is sent. A bad call is a tool error listing the first 50 or so problems (\`arguments.date: does not match ...\`), so the model can correct it.
 - Results longer than 60,000 characters are cut, with a note saying so. Use \`limit\`, filters or a cursor to fetch less.
 
 ## Protocol

@@ -23,7 +23,7 @@ Validation failures (bad params, query, or body) return 400 and add a structured
 }
 \`\`\`
 
-\`details[].path\` is the dot-joined field path (\`notes.0.text\` for array elements) and is omitted for object-level errors. \`error\` folds the first 5 issues into one readable line and appends \`(+N more)\`; \`details\` always carries every issue. Read \`details\` for field-level form errors, \`error\` when you just need one message to show.
+\`details[].path\` is the dot-joined field path (\`notes.0.text\` for array elements) and is omitted for object-level errors. \`error\` folds the first 5 issues into one readable line and appends \`(+N more)\`; \`details\` carries the first 50, each cut short if it quotes something long. A list or a text over its limit is one issue: its contents are not checked. Read \`details\` for field-level form errors, \`error\` when you just need one message to show.
 
 ## Auth posture
 
@@ -38,8 +38,10 @@ Validation failures (bad params, query, or body) return 400 and add a structured
 - Ids are UUIDs. Any case is accepted on input (Swift's \`uuidString\` is uppercase) and responses always return lowercase, so compare ids case-insensitively or lowercase them first.
 - Free-text fields are trimmed before validation; whitespace-only input is a 400.
 - A request body can be too large, which is a 413. Without an account the limit is 64 KB (401 instead when the token sent is not valid). For accounts other than the owner's it is 1 MB, or 6 MB for a multipart upload. A route can have its own.
-- Lists and objects in a JSON body can go 64 levels deep. Past that is a 400.
-- A NUL byte is a 400 everywhere: \`%00\` anywhere in the URL (\`details[].path\` is \`url\`), or \`\\u0000\` in any string or key of a JSON body (\`details[].path\` names the field), or in the file text, \`title\` or filename of a multipart trip upload (\`details[].path\` is \`html\`, \`title\` or \`filename\`). Postgres cannot store it, and before SHAN-553 (SHAN-602 for multipart trips) it came back as a 500.
+- Lists and objects in a JSON body can go 64 levels deep. Past that is a 400. Through the connector the message around the body counts too, which leaves 61. Jay's room, for its owner only, has no such limit, and the [lesson dry run](/docs/courses-api) answers 200 \`{ok: false}\` when the body calls itself a form.
+- A NUL byte is a 400: \`%00\` anywhere in the URL (\`details[].path\` is \`url\`; \`/api/mcp\` and \`/api/jays-room\` do not look at theirs), or \`\\u0000\` in any string or key of a JSON body (\`details[].path\` names the field), or in the file text, \`title\` or filename of a multipart trip upload (\`details[].path\` is \`html\`, \`title\` or \`filename\`). Postgres cannot store it, and before SHAN-553 (SHAN-602 for multipart trips) it came back as a 500.
+- Half of a character pair (\`\\ud83d\` on its own, left when an emoji is cut in two) is a 400 that names the field. Lesson documents, reading positions, quoted passages and clip analyses drop the half instead.
+- A multipart body that cannot be read as a form is a 400.
 
 ## Text search
 

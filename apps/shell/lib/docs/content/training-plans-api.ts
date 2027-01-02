@@ -59,7 +59,7 @@ Block: \`title\` (1..160); \`kind\` one of \`warmup\`, \`skill\`, \`drill\`, \`s
 
 Step: \`text\` (1..300, trimmed), \`reps\` 1..1000, \`durationSeconds\` 1..86400.
 
-Caps: 60 days per plan, 50 blocks per day, 50 steps per block.
+Caps: 60 days per plan, 50 blocks per day, 50 steps per block. One create call takes at most 3,000 blocks and steps together; add the rest with the routes below.
 
 ## Routes
 

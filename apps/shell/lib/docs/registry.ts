@@ -94,8 +94,8 @@ export const DOC_PAGES: DocPage[] = [
     description:
       "Error shape, validation, pagination cursors, ETag conditional GET, If-Match concurrency, and wire-format rules shared by every module.",
     body: conventions,
-    lastModified: "2027-01-02T03:30:00-06:00",
-    bodyFingerprint: "d3315096",
+    lastModified: "2027-01-02T04:55:00-06:00",
+    bodyFingerprint: "419ed12e",
   },
   {
     slug: "mcp",
@@ -103,8 +103,8 @@ export const DOC_PAGES: DocPage[] = [
     description:
       "Use the whole API from Claude, Claude Code or any MCP client: one endpoint, sign in with Google as a custom connector or use your personal access token, typed tools for knowledge, journal and blog, and generic read and write tools for the rest.",
     body: mcp,
-    lastModified: "2027-01-02T03:30:00-06:00",
-    bodyFingerprint: "c690cff5",
+    lastModified: "2027-01-02T04:55:00-06:00",
+    bodyFingerprint: "ea06bc48",
   },
   {
     slug: "journal-api",
@@ -139,8 +139,8 @@ export const DOC_PAGES: DocPage[] = [
     description:
       "The course catalog: AI classification on create, covers, star ratings, comments, lessons, recite steps, exams, the recall check and certificates.",
     body: coursesApi,
-    lastModified: "2027-01-01T01:38:15-06:00",
-    bodyFingerprint: "70d34f99",
+    lastModified: "2027-01-02T04:55:00-06:00",
+    bodyFingerprint: "f611781a",
   },
   {
     slug: "scoreboard-api",
@@ -193,8 +193,8 @@ export const DOC_PAGES: DocPage[] = [
     description:
       "Goal-driven training plans for the Practice element: days, blocks, steps, the one-call nested create, and the completion tally.",
     body: trainingPlansApi,
-    lastModified: "2026-12-03T09:20:00-06:00",
-    bodyFingerprint: "e575cfc4",
+    lastModified: "2027-01-02T04:55:00-06:00",
+    bodyFingerprint: "3acfa84e",
   },
   {
     slug: "humor-api",
