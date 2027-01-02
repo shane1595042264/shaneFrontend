@@ -94,8 +94,8 @@ export const DOC_PAGES: DocPage[] = [
     description:
       "Error shape, validation, pagination cursors, ETag conditional GET, If-Match concurrency, and wire-format rules shared by every module.",
     body: conventions,
-    lastModified: "2027-01-02T02:10:00-06:00",
-    bodyFingerprint: "cdde2f5c",
+    lastModified: "2027-01-02T03:30:00-06:00",
+    bodyFingerprint: "d3315096",
   },
   {
     slug: "mcp",
@@ -103,8 +103,8 @@ export const DOC_PAGES: DocPage[] = [
     description:
       "Use the whole API from Claude, Claude Code or any MCP client: one endpoint, sign in with Google as a custom connector or use your personal access token, typed tools for knowledge, journal and blog, and generic read and write tools for the rest.",
     body: mcp,
-    lastModified: "2026-12-17T18:30:00-06:00",
-    bodyFingerprint: "cddb263c",
+    lastModified: "2027-01-02T03:30:00-06:00",
+    bodyFingerprint: "c690cff5",
   },
   {
     slug: "journal-api",

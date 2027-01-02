@@ -59,7 +59,7 @@ Every tool carries MCP annotations: the read tools are \`readOnlyHint: true\`, \
 - Notifications are acknowledged with 202 and no body.
 - Supported protocol versions: \`2025-11-25\`, \`2025-06-18\`, \`2025-03-26\` and \`2024-11-05\`. \`initialize\` echoes the one the client asks for, else answers \`2025-06-18\`.
 - Capabilities: tools only. There are no resources, prompts or sampling.
-- A missing, invalid or revoked token is a 401 with \`WWW-Authenticate: Bearer\` and a \`resource_metadata\` parameter pointing at the OAuth discovery document.
+- A missing, invalid or revoked token is a 401 with \`WWW-Authenticate: Bearer\` and a \`resource_metadata\` parameter pointing at the OAuth discovery document, whatever the size of the body. With a valid one, a body over 1,000,000 bytes is a 413.
 - A browser \`Origin\` from another site is 403; native clients send none.
 - Batches of up to 20 messages are answered for older clients.
 `;
