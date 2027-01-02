@@ -5,6 +5,7 @@ import Link from "@/components/transition-link";
 import { usePathname } from "next/navigation";
 import { useAuth } from "@/lib/auth-context";
 import type { AuthUser } from "@/lib/auth-api";
+import { OWNER_NAV_LINKS } from "@/lib/nav-links";
 import { SETTINGS_SECTIONS } from "@/lib/settings-sections";
 
 // Ties the trigger's aria-controls to the panel it owns.
@@ -161,6 +162,19 @@ export function UserMenu({
               <ProfileSummary user={user} />
             </div>
             <div aria-hidden="true" className="mb-1 h-px bg-white/10" />
+            {/* Where the nav row has no room for it. */}
+            {user.isSiteOwner &&
+              OWNER_NAV_LINKS.map((link) => (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  onClick={() => setOpen(false)}
+                  aria-current={pathname.startsWith(link.href) ? "page" : undefined}
+                  className="mb-0.5 block rounded-lg px-3 py-2 text-sm text-gray-200 transition-colors hover:bg-white/5 xl:hidden"
+                >
+                  {link.label}
+                </Link>
+              ))}
             <MenuItems onNavigate={() => setOpen(false)} />
           </div>
         </>

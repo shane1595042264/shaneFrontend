@@ -151,7 +151,7 @@ export function NavBar() {
             <Link
               key={link.href}
               href={link.href}
-              // Under 1280px the row is full without the owner's own link.
+              // Under 1280px the row is full without the owner's own link; UserMenu has it there.
               className={`${linkClass(link.href, link.exact)} ${OWNER_NAV_LINKS.includes(link) ? "max-xl:hidden" : ""}`}
               aria-current={isActive(link.href, link.exact) ? "page" : undefined}
             >

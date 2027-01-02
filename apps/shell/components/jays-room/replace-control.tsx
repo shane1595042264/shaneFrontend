@@ -88,7 +88,7 @@ export function ReplaceControl({
   return (
     <div ref={box} className="fixed left-[5.5rem] top-0 z-[31] flex h-16 items-center md:left-[6.25rem] lg:max-[1365px]:left-0.5">
       <label
-        title="Replace the page"
+        title="Choose a file"
         className="grid h-9 w-9 lg:max-[1365px]:w-7 cursor-pointer place-items-center rounded-full text-gray-400 transition-colors hover:text-white focus-within:ring-2 focus-within:ring-white/40"
       >
         <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
@@ -97,7 +97,7 @@ export function ReplaceControl({
         <input
           type="file"
           accept=".html,text/html"
-          aria-label="Choose an .html file to replace the page"
+          aria-label="Choose a file"
           disabled={busy}
           className="sr-only"
           // So that choosing the same file again counts as choosing.

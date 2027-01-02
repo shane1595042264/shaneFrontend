@@ -82,7 +82,8 @@ export function Room() {
   );
 
   const refresh = useCallback(async () => {
-    if (!session || !sameSession()) return;
+    // Asked first: with no session at all it is what signs this tab out.
+    if (!sameSession() || !session) return;
     const mine = ++asked.current;
     const current = () => mine === asked.current && sameSession();
     try {
@@ -110,16 +111,20 @@ export function Room() {
     // The browser may keep this page to bring back later, and would paint it
     // before asking who is signed in by then.
     const onLeave = () => takeOff("loading");
+    // Another tab signed out, or in as somebody else, while this one is in view.
+    const onStorage = () => void sameSession();
     document.addEventListener("visibilitychange", onVisible);
+    window.addEventListener("storage", onStorage);
     window.addEventListener("pageshow", onShow);
     window.addEventListener("pagehide", onLeave);
     return () => {
       asked.current++;
       document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener("storage", onStorage);
       window.removeEventListener("pageshow", onShow);
       window.removeEventListener("pagehide", onLeave);
     };
-  }, [refresh, takeOff]);
+  }, [refresh, sameSession, takeOff]);
 
   return (
     <div className="h-[calc(100dvh-4rem)]">
