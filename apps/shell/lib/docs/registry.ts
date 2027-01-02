@@ -219,8 +219,8 @@ export const DOC_PAGES: DocPage[] = [
     title: "Jay's room API",
     description: "A private page for the site's owner: reading, checking, replacing and editing its one document.",
     body: jaysRoomApi,
-    lastModified: "2027-01-02T01:10:00-06:00",
-    bodyFingerprint: "7c2aaa28",
+    lastModified: "2027-01-02T01:27:00-06:00",
+    bodyFingerprint: "a8251896",
   },
   {
     slug: "elements-directory",
