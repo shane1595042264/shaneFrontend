@@ -217,10 +217,10 @@ export const DOC_PAGES: DocPage[] = [
   {
     slug: "jays-room-api",
     title: "Jay's room API",
-    description: "A private page for the site's owner: reading, checking and replacing its one document.",
+    description: "A private page for the site's owner: reading, checking, replacing and editing its one document.",
     body: jaysRoomApi,
-    lastModified: "2027-01-01T11:30:00-06:00",
-    bodyFingerprint: "d8508b47",
+    lastModified: "2027-01-02T01:10:00-06:00",
+    bodyFingerprint: "7c2aaa28",
   },
   {
     slug: "elements-directory",
