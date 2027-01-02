@@ -94,8 +94,8 @@ export const DOC_PAGES: DocPage[] = [
     description:
       "Error shape, validation, pagination cursors, ETag conditional GET, If-Match concurrency, and wire-format rules shared by every module.",
     body: conventions,
-    lastModified: "2027-01-01T00:11:09-06:00",
-    bodyFingerprint: "b2ba49b1",
+    lastModified: "2027-01-02T02:10:00-06:00",
+    bodyFingerprint: "cdde2f5c",
   },
   {
     slug: "mcp",
@@ -219,8 +219,8 @@ export const DOC_PAGES: DocPage[] = [
     title: "Jay's room API",
     description: "A private page for the site's owner: reading, checking, replacing and editing its one document.",
     body: jaysRoomApi,
-    lastModified: "2027-01-02T01:27:00-06:00",
-    bodyFingerprint: "a8251896",
+    lastModified: "2027-01-02T02:10:00-06:00",
+    bodyFingerprint: "50e4b5d9",
   },
   {
     slug: "elements-directory",

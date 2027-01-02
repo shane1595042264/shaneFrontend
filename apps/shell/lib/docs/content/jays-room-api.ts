@@ -11,7 +11,7 @@ A private page for the site's owner, at /jays-room. The site keeps one HTML docu
 
 - \`size\` and \`sha256\` are of the stored text as UTF-8 bytes, \`sha256\` in lowercase hex. \`page\` is \`null\` while nothing is stored.
 - PUT puts the document in or replaces it. There is only ever one, and no earlier version is kept. A write that is refused or fails leaves the stored document as it was.
-- Send \`sha256\` with a PUT to be sure nothing changed on the way: when the text that would be stored has another hash, the answer is 409 \`{error, code:"sha256_mismatch", size, sha256}\` with the size and hash of what arrived, and nothing is stored. A file that is not valid UTF-8 always ends there.
+- Send \`sha256\` with a PUT to be sure nothing changed on the way: when the text that would be stored has another hash, the answer is 409 \`{error, code:"sha256_mismatch", size, sha256}\` with the size and hash of what arrived, and nothing is stored.
 - To check an upload later without reading it, compare \`GET /api/jays-room/check\` with the hash of your own file.
 
 Changing pieces of it:
@@ -51,7 +51,7 @@ Errors:
 - 403 \`{error, code:"site_owner_required"}\`: any account but the owner's, on every route, whatever its token holds.
 - 403 \`Token missing required scope: trips:write\`: a PAT of the owner's without the scope, on the check, PUT and PATCH.
 - 403 \`Reading this page requires a browser session, not a PAT\`: any PAT on \`GET /api/jays-room\`.
-- 400: no document in the body, a document or a result that is empty, only whitespace or has a NUL byte, a hash that is not 64 hex characters, or a PATCH body that is not complete.
+- 400: no document in the body, a document or a result that is empty, only whitespace, not valid UTF-8 or has a NUL byte, a hash that is not 64 hex characters, or a PATCH body that is not complete.
 - 413: a document or a result over 1 MB (1,048,576 bytes), a PUT over 7 MB (7,340,032 bytes) or a PATCH over 2 MB (2,097,152 bytes) as sent, or \`old\` texts over their limits.
 
 Over the [MCP server](/docs/mcp) a request is at most 1,000,000 bytes, JSON escapes included.
