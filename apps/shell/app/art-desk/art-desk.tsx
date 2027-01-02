@@ -6,8 +6,10 @@
  *
  * - A desk runs on this computer: http://127.0.0.1:4780/ itself, live, with every button working as it
  *   does there. Chrome asks once before a public page may reach this computer, so the page only looks on
- *   its own once that is allowed; otherwise it looks when Start is pressed. The Codex pets its examples
- *   show come from the ChatGPT app on that computer, and never pass through here.
+ *   its own once that is allowed; a browser that does not say whether it asks is looked from unasked only
+ *   where a desk has answered before. Otherwise it looks when Start is pressed. The Codex pets its
+ *   examples show come from the ChatGPT app on that computer, and never pass through here. The frame may
+ *   not lead this page elsewhere, and only an answer that is a desk's is shown.
  * - None does: the same files from GitHub (page/[sha]/[file]/route.ts), walled off from the site. This
  *   element tells it which commits main and desk-wip are at (/api/art-desk/heads), every 15 s while the
  *   tab is visible, and does for it what it may not: open the desk, and remember what was picked.
@@ -29,6 +31,8 @@ const POLL_MS = 15_000;
 const START_WAIT_MS = 180_000;
 const READY_MS = 8_000;
 const SEL = { app: "artdesk.sel", avatar: "artdesk.avatar.sel" } as const;
+/** A desk has answered this browser before. */
+const MET = "artdesk.met";
 
 type Place = keyof typeof SEL;
 type Verb = "start" | "done" | "reopen";
@@ -49,20 +53,31 @@ function thisComputer() {
 }
 const isSafari = () => /Safari\//.test(navigator.userAgent) && !/Chrom(e|ium)\/|Edg\/|Firefox\//.test(navigator.userAgent);
 
+/** Is this what a desk says of itself? Another program may have its port. */
+function isDesk(state: unknown) {
+  const s = state as { at?: unknown; slots?: unknown; avatar?: { slots?: unknown } } | null;
+  const list = (slots: unknown) => Array.isArray(slots) && slots.length > 0
+    && slots.every((x) => typeof x?.id === "string" && typeof x?.phase === "string");
+  return typeof s?.at === "number" && list(s.slots) && list(s.avatar?.slots);
+}
+
 /** Is a desk answering on this computer? */
 async function probeDesk(ms = 1500) {
   try {
-    return (await fetch(`${DESK}/api/state`, { cache: "no-store", signal: AbortSignal.timeout(ms) })).ok;
+    const res = await fetch(`${DESK}/api/state`, { cache: "no-store", signal: AbortSignal.timeout(ms) });
+    if (!res.ok || !isDesk(await res.json())) return false;
+    store.set(MET, "1");
+    return true;
   } catch {
     return false;
   }
 }
 
 /**
- * Chrome asks before a public page reaches this computer (Local Network Access). "free": this browser
- * never asks, or the page is itself on this computer (a dev server), so look whenever.
+ * Chrome asks before a public page reaches this computer (Local Network Access). "free": the page is
+ * itself on this computer (a dev server), so look whenever. "unknown": this browser has no name for it.
  */
-async function localAccess(): Promise<"free" | "granted" | "prompt" | "denied"> {
+async function localAccess(): Promise<"free" | "granted" | "prompt" | "denied" | "unknown"> {
   if (["localhost", "127.0.0.1"].includes(location.hostname)) return "free";
   for (const name of ["loopback-network", "local-network-access", "local-network"]) {
     try {
@@ -72,7 +87,7 @@ async function localAccess(): Promise<"free" | "granted" | "prompt" | "denied"> 
     }
   }
   // Firefox asks as well, and may not say so beforehand.
-  return /Firefox\//.test(navigator.userAgent) ? "prompt" : "free";
+  return /Firefox\//.test(navigator.userAgent) ? "prompt" : "unknown";
 }
 
 export function ArtDesk() {
@@ -112,8 +127,9 @@ export function ArtDesk() {
     const look = async () => {
       if (document.visibilityState !== "visible") return;
       const access = await localAccess();
-      // Look unasked only where nothing will prompt; otherwise Start is what asks.
-      if ((access === "free" || access === "granted") && !isSafari() && (await probeDesk())) return off ? undefined : show(true);
+      // Look unasked only where nothing will prompt, or where a desk is known to be; otherwise Start is what asks.
+      const may = access === "free" || access === "granted" || (access === "unknown" && store.get(MET) === "1");
+      if (may && !isSafari() && (await probeDesk())) return off ? undefined : show(true);
       try {
         const res = await fetch(`${API_URL}/api/art-desk/heads`, { cache: "no-store" });
         const got = res.ok ? ((await res.json()) as Partial<Heads>) : null;
@@ -152,7 +168,7 @@ export function ArtDesk() {
     say("starting", { seconds: 0 });
     // One question at a time: while the browser asks whether this page may reach the computer, the look
     // waits for the answer, before the browser asks whether to open Art Desk as well.
-    if (await probeDesk(access === "prompt" ? 30_000 : 1500)) return show(true);
+    if (await probeDesk(access === "prompt" || access === "unknown" ? 30_000 : 1500)) return show(true);
     if (starting.current !== began) return;
     if (computer === "other") {
       wish.current = null;
@@ -251,7 +267,7 @@ export function ArtDesk() {
           src={src}
           title={live ? "The art desk on this computer" : "The art desk, from GitHub"}
           {...(live
-            ? { allow: "local-network-access; loopback-network; local-network" }
+            ? { allow: "local-network-access; loopback-network; local-network", sandbox: "allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox" }
             : { sandbox: "allow-scripts allow-popups allow-popups-to-escape-sandbox" })}
         />
       ) : (
