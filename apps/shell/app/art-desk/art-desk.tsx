@@ -143,13 +143,16 @@ export function ArtDesk() {
       window.location.href = "mayorly-art://open";
       return say("blocked", { note: "Safari lets no website reach this computer, so the desk opens in a window of its own. To draw from this page, open it in Aside, Chrome or Edge." });
     }
-    if ((await localAccess()) === "denied") {
+    const access = await localAccess();
+    if (access === "denied") {
       return say("blocked", { note: "Your browser is blocking this page from reaching this computer. Click the icon left of the address, allow Local network access, and press Start again." });
     }
     const began = Date.now();
     starting.current = began;
     say("starting", { seconds: 0 });
-    if (await probeDesk()) return show(true);
+    // One question at a time: while the browser asks whether this page may reach the computer, the look
+    // waits for the answer, before the browser asks whether to open Art Desk as well.
+    if (await probeDesk(access === "prompt" ? 30_000 : 1500)) return show(true);
     if (starting.current !== began) return;
     if (computer === "other") {
       wish.current = null;
