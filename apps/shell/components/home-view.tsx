@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { flushSync } from "react-dom";
 import type { ElementConfig } from "@shane/types";
+import { OrNothing } from "./or-nothing";
 import { PeriodicTable } from "./periodic-table";
 import { PortfolioView } from "./portfolio-view";
 import { useAuth } from "@/lib/auth-context";
@@ -14,7 +15,8 @@ import { withViewTransition } from "@/lib/view-transition";
 /**
  * The figure behind the table. Its code is asked for only when it is shown, and
  * when that fails (an old tab after a deploy, a weak signal) only the figure is
- * missing: a rejected import here would put the error screen over the page.
+ * missing: a rejected import here would put the error screen over the page. So
+ * would an error while it draws, hence OrNothing around it below.
  */
 const DanceBackdrop = dynamic(
   () =>
@@ -286,7 +288,11 @@ export function HomeView({ elements }: { elements: ElementConfig[] }) {
         <PeriodicTable
           elements={tiles}
           onShown={showBackdrop}
-          backdrop={mode === "table" && tableUp ? <DanceBackdrop /> : null}
+          backdrop={mode === "table" && tableUp ? (
+            <OrNothing>
+              <DanceBackdrop />
+            </OrNothing>
+          ) : null}
         />
       </div>
     </div>
